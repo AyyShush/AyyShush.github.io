@@ -133,7 +133,8 @@ export const archive: Project[] = [
   {
     slug: 'driveaholic',
     title: 'Driveaholic',
-    pitch: 'A VR drink-driving simulator that shows how alcohol affects control of a car.',
+    pitch:
+      'A retro-styled VR drink-driving simulator, made to educate people and raise awareness about driving under the influence of alcohol.',
     category: 'xr',
     status: 'archived',
     role: 'Personal project: design and build',
@@ -147,6 +148,7 @@ export const archive: Project[] = [
         heading: 'What it does',
         paragraphs: [
           'The player steers with the controllers while a simulated blood alcohol level rises. Visual distortion grows and the controls become less reliable, so the consequences of drinking and driving are felt rather than explained.',
+          'The gameplay video was published on YouTube on 17 January 2022.',
         ],
       },
     ],
@@ -174,16 +176,32 @@ export const archive: Project[] = [
   {
     slug: 'oh-how-do-i-breathe',
     title: 'Oh, how do I breathe?',
-    pitch: 'A short narrative VR piece about anxiety, set in the deep sea.',
+    pitch:
+      'A short narrative VR experience about a submarine captain, an alarm, and the habit of jumping to conclusions.',
     category: 'xr',
     status: 'archived',
-    role: 'Personal project: design and build',
+    role: 'Personal project: story, design and build',
     video: 'pGcON_Cm3bY',
     stack: ['Unity', 'VR'],
     featured: false,
     confirmed: true,
     links: [],
-    sections: [],
+    sections: [
+      {
+        heading: 'Story',
+        paragraphs: [
+          'A submarine captain wakes to an alarm ringing through the submarine as it travels through the water. What is the problem, and can you fix it? Do not forget to jump to some hasty conclusions on the way.',
+          'It is based on my own habit of jumping to conclusions out of anxiety instead of analysing a problem and dealing with it, which gave the piece its counter-intuitive ending.',
+        ],
+      },
+      {
+        heading: 'How it plays',
+        paragraphs: [
+          'In walk mode the player moves with the controller d-pads. In the ocean they swim by moving their hands as if swimming. Players can stay to watch the whales and fish, or swim with them, and there are small "happenings" around the ocean.',
+          'The dialogue was generated with 15.ai, so the voices can sound a little odd.',
+        ],
+      },
+    ],
   },
   {
     slug: 'somewhere-beyond-the-sea',
@@ -201,7 +219,7 @@ export const archive: Project[] = [
       {
         heading: 'What it does',
         paragraphs: [
-          'Terrain layers and coral are generated procedurally, and the fish follow boids-style flocking rules.',
+          'The sea bed is generated with Perlin noise. Corals are grown with a space colonisation algorithm in two variations, depending on how the coral "food" is distributed in 3D space: in a cone or in a sphere. Fish follow boids-style flocking rules.',
         ],
       },
     ],
@@ -213,15 +231,91 @@ export const archive: Project[] = [
     category: 'xr',
     status: 'archived',
     role: 'Personal project: design and build',
+    context: 'Coursework (APG CW 1)',
     stack: ['Unity', 'C#', 'Simulation'],
     featured: false,
     confirmed: true,
-    links: [{ label: 'Itch.io profile', href: `${ITCH}/` }],
+    links: [
+      { label: 'Itch.io profile', href: `${ITCH}/` },
+      {
+        label: 'Walking ant sprite (OpenGameArt)',
+        href: 'https://opengameart.org/content/walking-ant-with-parts-and-rigged-spriter-file',
+      },
+    ],
     sections: [
       {
         heading: 'What it does',
         paragraphs: [
           'An agent-based simulation: ants lay and follow pheromone trails, navigate around obstacles and adapt their behaviour. It is playable in the browser on Itch.io.',
+          'Sliders and buttons change the simulation. The middle mouse button pans and zooms for a closer look, and in ant mode a click drops food for the ants.',
+        ],
+      },
+      {
+        heading: 'Credits',
+        paragraphs: ['Walking ant sprite from OpenGameArt.'],
+      },
+    ],
+  },
+  {
+    slug: 'woodland-whispers-coffeehouse',
+    title: 'Woodland Whispers Coffeehouse',
+    pitch:
+      "A cosy winter café game made by a team of four: play the woodland witch, read your animal guests' feelings in a magic mirror and brew them the perfect drink.",
+    category: 'games',
+    status: 'archived',
+    role: 'Original concept, game design, programming, level design, technical implementation and production (team of four)',
+    context: 'Game jam entry',
+    stack: ['FMOD', 'WebGL', 'Windows'],
+    featured: false,
+    confirmed: true,
+    links: [
+      { label: 'Play on Itch.io', href: `${ITCH}/woodland-whispers-coffeehouse` },
+      { label: 'Marianna Czeska (art)', href: 'https://instagram.com/animacjem' },
+      { label: 'Dani (character art and UI)', href: 'https://instagram.com/kinda.trxsh' },
+      { label: 'Christian Mietke (music and sound)', href: 'https://www.mietke.com' },
+    ],
+    sections: [
+      {
+        heading: 'What it is',
+        paragraphs: [
+          'You are the local woodland witch, preparing brews to keep your animal guests warm and cosy through a harsh winter. A magical mirror shows how each customer feels, you brew them their perfect drink, and you expand the café by unlocking new decorative tiles.',
+          'Keep the fireplace burning: from day 2, guests left in the cold can freeze into snowmen, and the fireplace thaws them out.',
+        ],
+      },
+      {
+        heading: 'Credits',
+        paragraphs: [
+          'Frosty (me): original concept, game design, programming, level design, technical implementation and production.',
+          'Marianna Czeska (@manianka): environment art, witch character design, key visuals, cover art and Itch.io page design.',
+          'Dani: snowy background, customer character design, character art and UI design.',
+          'Christian Mietke: original soundtrack, sound design and FMOD integration.',
+        ],
+      },
+      {
+        heading: 'Known issues',
+        paragraphs: [
+          "In the browser, click anywhere on the main menu if there is no sound. Frozen customers can stall a day, so thaw them at the fireplace. Play full screen or use the Windows build for reliable mouse panning (screen edges or the middle mouse button). Fixes from player feedback were planned for after the jam's voting period.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'suck',
+    title: 'S.U.C.K.',
+    pitch:
+      "A satirical office game: you are the assistant to The Boss of the Super Upper Class Korperation. Do his tasks and don't get fired.",
+    category: 'games',
+    status: 'archived',
+    role: 'Personal project: design and build',
+    stack: ['Game design'],
+    featured: false,
+    confirmed: true,
+    links: [{ label: 'Itch.io profile', href: `${ITCH}/` }],
+    sections: [
+      {
+        heading: 'What it is',
+        paragraphs: [
+          'The Boss is too busy being important to do anything mundane, so that is where you come in. You do his tasks and try not to get fired. Sounds easy, right?',
         ],
       },
     ],
@@ -236,7 +330,7 @@ export const archive: Project[] = [
     role: 'Personal project: design and build',
     context: 'MA course, one-week brief on the theme "Lost and Found"',
     video: 'x-tyw9oJROM',
-    stack: ['Unity', 'C#', 'WebGL'],
+    stack: ['Unity', 'C#', 'WebGL', 'Blender'],
     featured: false,
     confirmed: true,
     links: [{ label: 'Play on Itch.io', href: `${ITCH}/escape` }],
@@ -252,7 +346,8 @@ export const archive: Project[] = [
       {
         heading: 'Build',
         paragraphs: [
-          'Made in Unity in one week for an MA brief. It runs in the browser (WebGL) and on Windows; the Windows build is the more stable of the two.',
+          'Made in Unity in one week for an MA brief, like Instable before it. I modelled everything in Blender and textured it with textures.com, and the characters are based on friends. It runs in the browser (WebGL) and on Windows; the Windows build is the more stable of the two.',
+          "It was also a chance to experiment with the pursuer's AI, which I may reuse in a future game.",
         ],
       },
     ],
@@ -260,22 +355,40 @@ export const archive: Project[] = [
   {
     slug: 'instable',
     title: 'Instable',
-    pitch: 'A short PS1-style atmospheric horror game, published on Itch.io.',
+    pitch:
+      'A short PS1-style horror: fetch a forgotten medical report from the office as a psychotic episode begins, guided in the dark by your sense of touch.',
     category: 'games',
     status: 'archived',
     role: 'Personal project: design and build',
+    context: 'MA course, one-week brief',
     video: 'Mcm6ySkKVRs',
-    stack: ['Unity'],
+    stack: ['Unity', 'C#'],
     featured: false,
     confirmed: true,
-    links: [{ label: 'Play on Itch.io', href: `${ITCH}/instable` }],
+    links: [{ label: 'Download on Itch.io (Windows)', href: `${ITCH}/instable` }],
     icon: '/icons/instable.png',
-    sections: [],
+    sections: [
+      {
+        heading: 'Story',
+        paragraphs: [
+          'You have left a serious medical report at the office without reading it. A short trip to fetch it sounds easy, until your psychotic episode starts and all hell breaks loose.',
+        ],
+      },
+      {
+        heading: 'The mechanic',
+        paragraphs: [
+          'When the lights go out, circles guide the way. They stand for the sensations in your hands: each circle grows or shrinks with the distance to the nearest object on its side, independently, because something may be closer on your left than on your right.',
+          'Controls: W, A and D to move, the mouse to look around, and E to use the elevators when they work.',
+          'It is a featurette of mechanics I wanted to explore while learning game development, not a final build.',
+        ],
+      },
+    ],
   },
   {
     slug: 'moonshine-crusaders',
     title: 'Moonshine Crusaders',
-    pitch: 'A printable Wild West board game for several players.',
+    pitch:
+      'A printable Wild West board game: rival gangs race to the treasure of Mount Bernte, trading resources, cards and duels on the way.',
     category: 'games',
     status: 'archived',
     role: 'Personal project: game design',
@@ -283,7 +396,23 @@ export const archive: Project[] = [
     featured: false,
     confirmed: true,
     links: [{ label: 'Itch.io profile', href: `${ITCH}/` }],
-    sections: [],
+    sections: [
+      {
+        heading: 'How it plays',
+        paragraphs: [
+          'Each player is an infamous gang racing to take the treasure hidden on Mount Bernte. Gangs start with 150 resources and spend one per step, unless an event is affecting their movement. A gang that runs short can skip a turn to gain 5, while its members rob nearby farmsteads.',
+          'Locations trigger random event cards. Players counter them with cards from their own deck, bought in towns for 20 resources each (and sold back for 15). At a town centre a gang can loot, buy a card or do nothing, and is protected from duels.',
+          'When one gang passes another they duel: five rounds of a Wild West stone, paper, scissors (gun, lasso, metal plate). The winner moves the rest of the dice roll forward and the loser moves it backwards.',
+          'Branching trails let players choose between longer, safer routes and shorter, crowded ones. On the final trail, rolling past the treasure means waiting a turn and trying again.',
+        ],
+      },
+      {
+        heading: 'Files',
+        paragraphs: [
+          'A name-your-own-price download on Itch.io, in low-quality (1.9 MB) and high-quality (424 MB) print versions.',
+        ],
+      },
+    ],
   },
   {
     slug: 'merlin-war',

@@ -100,7 +100,8 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] Videos page (`/videos/`, no JavaScript): every Youtoob video with links to YouTube, Youtoob (`/desktop/#video:<id>`) and its case study. On the desktop it opens Youtoob.
 - [x] OldPortfolio.exe skill bars: all 14 checked against the original `indexold.html` values in the browser suite.
 - [ ] Vlogs: none published. The YouTube channel cannot be read automatically, so only the 15 original videos are listed.
-- [ ] Not published: Woodland Whispers Coffeehouse, jam prototypes and other leads whose title, role or date is not confirmed.
+- [x] From Aayush's pasted Itch.io and YouTube descriptions: Woodland Whispers Coffeehouse (with team credits) and S.U.C.K. added; Instable, Escape, Oh, how do I breathe?, Somewhere Beyond the Sea, Procedural Ant Farm, Moonshine Crusaders and Driveaholic expanded. Real names of friends in the Escape description are left out.
+- [ ] Not published: The Choice and other leads whose title, role or date is not confirmed.
 
 ## Acceptance run (6 December)
 
