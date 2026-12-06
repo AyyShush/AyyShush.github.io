@@ -3,7 +3,7 @@ import { FlowDiagram } from '../components/FlowDiagram';
 import { StatusGadget } from '../components/StatusGadget';
 import { projectHref } from '../content';
 
-const LAYERS = [
+export const LAYERS = [
   { name: 'Linux compute nodes and application exporters', tag: 'running' },
   { name: 'Prometheus', tag: 'running' },
   { name: 'Observatory (.NET API)', tag: 'running' },

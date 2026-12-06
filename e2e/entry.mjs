@@ -427,6 +427,7 @@ for (const [label, phase, wait] of [
   await p.keyboard.press('Space');
   await p.waitForSelector('.bios', { state: 'detached' });
   await p.locator('.desktop .icon', { hasText: 'Control Panel' }).dblclick();
+  await p.click('.control-panel [role="tab"]:has-text("Startup")');
   await p.click('.control-panel button:has-text("Restart")');
   await p.waitForSelector('.bios[data-phase="menu"]');
   check(

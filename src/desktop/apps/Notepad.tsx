@@ -32,7 +32,16 @@ export function cvText(): string {
   ].join('\n');
 }
 
-export function Notepad() {
+/** Notepad: a read-only plain-text document. AayushCV.txt and each project's README.txt. */
+export function Notepad({
+  name,
+  text,
+  download,
+}: {
+  name: string;
+  text: string;
+  download?: string | null;
+}) {
   return (
     <div className="notepad">
       <div className="top-toolbar menu-strip" aria-hidden="true">
@@ -42,14 +51,14 @@ export function Notepad() {
         <span>View</span>
         <span>Help</span>
       </div>
-      {profile.cvHref && (
+      {download && (
         <p className="notepad-download">
-          <a href={profile.cvHref} target="_blank" rel="noopener noreferrer">
+          <a href={download} target="_blank" rel="noopener noreferrer">
             Download the full CV
           </a>
         </p>
       )}
-      <textarea className="notepad-text" readOnly value={cvText()} aria-label="AayushCV.txt" />
+      <textarea className="notepad-text" readOnly value={text} aria-label={name} />
     </div>
   );
 }

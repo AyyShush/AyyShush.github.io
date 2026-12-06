@@ -1,63 +1,41 @@
 import { useState } from 'react';
-import { projectHref, projects } from '../../content';
+import { FOLDERS, type FsItem, parentOf } from '../fs';
 import { iconHandlers } from '../iconHandlers';
 import { usePrefs } from '../prefs';
 
-const ROOT = 'C:\\Documents and Settings\\Users\\Frosty\\Desktop';
-type Folder = 'desktop' | 'BrowserGames' | 'Projects';
-
-interface Item {
-  label: string;
-  icon: string;
-  /** A folder to browse into, a window to open, or an external link. */
-  folder?: Folder;
-  window?: string;
-  href?: string;
-}
-
-const games = projects.filter((p) => p.category === 'games');
-
-const FOLDERS: Record<Folder, Item[]> = {
-  desktop: [
-    { label: 'BrowserGames', icon: '/icons/xp-folder.png', folder: 'BrowserGames' },
-    { label: 'Projects', icon: '/icons/xp-folder.png', folder: 'Projects' },
-    { label: 'AayushCV.txt', icon: '/icons/txt.png', window: 'cv' },
-  ],
-  BrowserGames: [
-    {
-      label: 'Instable.exe',
-      icon: '/icons/instable.png',
-      href: 'https://ayyshush.itch.io/instable',
-    },
-    { label: 'Escape.exe', icon: '/icons/escape.png', href: 'https://ayyshush.itch.io/escape' },
-    { label: 'Itch.io', icon: '/icons/itch.png', href: 'https://ayyshush.itch.io/' },
-    ...games.map((p) => ({ label: p.title, icon: '/icons/txt.png', window: projectHref(p.slug) })),
-  ],
-  Projects: projects.map((p) => ({
-    label: p.title,
-    icon: p.category === 'games' ? '/icons/itch.png' : '/icons/xp-folder.png',
-    window: projectHref(p.slug),
-  })),
+const TYPE_NAMES: Record<FsItem['type'], string> = {
+  folder: 'File Folder',
+  txt: 'Text Document',
+  htm: 'HTML Document',
+  url: 'Internet Shortcut',
+  exe: 'Application (opens Itch.io)',
 };
 
-const pathOf = (f: Folder) => (f === 'desktop' ? ROOT : `${ROOT}\\${f}`);
-
 /**
- * "Browser Games": the original File Explorer, now browsable. Back and Forward move through
- * folders visited in this window. Search, Folders and the file tasks are shown disabled.
+ * The original File Explorer, browsing the shared desktop file system (fs.ts). Back, Forward and
+ * Up move through folders visited in this window; selection resets on every folder change.
+ * Search, Folders and the file tasks stay disabled, as decoration.
  */
-export function FileExplorer({ start = 'BrowserGames' }: { start?: Folder }) {
+export function FileExplorer({ start = 'BrowserGames' }: { start?: string }) {
   const { open } = usePrefs();
-  const [hist, setHist] = useState<{ stack: Folder[]; i: number }>({ stack: [start], i: 0 });
+  const [hist, setHist] = useState<{ stack: string[]; i: number }>({ stack: [start], i: 0 });
   const [selected, setSelected] = useState<string | null>(null);
-  const folder = hist.stack[hist.i];
-  const go = (f: Folder) =>
-    setHist(({ stack, i }) => ({ stack: [...stack.slice(0, i + 1), f], i: i + 1 }));
-  const activate = (it: Item) => {
+  const folder = FOLDERS[hist.stack[hist.i]] ?? FOLDERS.desktop;
+  const up = parentOf(folder.id);
+  const go = (id: string) => {
+    setSelected(null);
+    setHist(({ stack, i }) => ({ stack: [...stack.slice(0, i + 1), id], i: i + 1 }));
+  };
+  const step = (d: number) => {
+    setSelected(null);
+    setHist((h) => ({ ...h, i: h.i + d }));
+  };
+  const activate = (it: FsItem) => {
     if (it.folder) go(it.folder);
-    else if (it.window) open(it.window);
+    else if (it.open) open(it.open);
     else if (it.href) window.open(it.href, '_blank', 'noopener');
   };
+  const sel = folder.items.find((i) => i.label === selected);
 
   return (
     <div className="explorer">
@@ -74,7 +52,7 @@ export function FileExplorer({ start = 'BrowserGames' }: { start?: Folder }) {
           type="button"
           className="explorer-btn"
           disabled={hist.i === 0}
-          onClick={() => setHist((h) => ({ ...h, i: h.i - 1 }))}
+          onClick={() => step(-1)}
         >
           <span aria-hidden="true">⇦</span>
           <br />
@@ -84,11 +62,16 @@ export function FileExplorer({ start = 'BrowserGames' }: { start?: Folder }) {
           type="button"
           className="explorer-btn"
           disabled={hist.i === hist.stack.length - 1}
-          onClick={() => setHist((h) => ({ ...h, i: h.i + 1 }))}
+          onClick={() => step(1)}
         >
           <span aria-hidden="true">⇨</span>
           <br />
           Forward
+        </button>
+        <button type="button" className="explorer-btn" disabled={!up} onClick={() => up && go(up)}>
+          <span aria-hidden="true">⇧</span>
+          <br />
+          Up
         </button>
         <button type="button" className="explorer-btn" disabled>
           <span aria-hidden="true">⌕</span>
@@ -102,8 +85,14 @@ export function FileExplorer({ start = 'BrowserGames' }: { start?: Folder }) {
         </button>
       </div>
       <div className="explorer-address-bar">
-        <label htmlFor="explorer-address">Address:</label>
-        <input id="explorer-address" type="text" value={pathOf(folder)} readOnly />
+        <label htmlFor={`explorer-address-${start}`}>Address:</label>
+        <input
+          id={`explorer-address-${start}`}
+          className="explorer-address"
+          type="text"
+          value={folder.path}
+          readOnly
+        />
         <button type="button" className="go-btn" disabled>
           Go
         </button>
@@ -123,12 +112,17 @@ export function FileExplorer({ start = 'BrowserGames' }: { start?: Folder }) {
             <ul className="sidebar-section-list">
               <li>
                 <button type="button" className="sidebar-item" onClick={() => go('desktop')}>
-                  Documents and Settings
+                  Desktop
+                </button>
+              </li>
+              <li>
+                <button type="button" className="sidebar-item" onClick={() => go('MyDocuments')}>
+                  My Documents
                 </button>
               </li>
               <li>
                 <button type="button" className="sidebar-item" onClick={() => go('Projects')}>
-                  My Documents
+                  Projects
                 </button>
               </li>
               <li>
@@ -142,14 +136,24 @@ export function FileExplorer({ start = 'BrowserGames' }: { start?: Folder }) {
               </li>
             </ul>
           </div>
+          <div className="sidebar-section">
+            <h4 className="sidebar-section-title">Details</h4>
+            <div className="sidebar-details" aria-live="polite">
+              <strong>{sel ? sel.label : folder.name}</strong>
+              <br />
+              {sel ? TYPE_NAMES[sel.type] : `${folder.items.length} objects`}
+            </div>
+          </div>
         </div>
         <div className="explorer-content">
-          <ul className="folder-view" aria-label={pathOf(folder)}>
-            {FOLDERS[folder].map((it) => (
+          <ul className="folder-view" aria-label={folder.name}>
+            {folder.items.map((it) => (
               <li key={it.label}>
                 <button
                   type="button"
                   className={`icon${selected === it.label ? ' selected' : ''}`}
+                  data-type={it.type}
+                  title={TYPE_NAMES[it.type]}
                   {...iconHandlers(
                     () => activate(it),
                     () => setSelected(it.label),
@@ -160,8 +164,12 @@ export function FileExplorer({ start = 'BrowserGames' }: { start?: Folder }) {
                 </button>
               </li>
             ))}
+            {!folder.items.length && <li className="folder-empty">This folder is empty.</li>}
           </ul>
         </div>
+      </div>
+      <div className="explorer-status">
+        {folder.items.length} object{folder.items.length === 1 ? '' : 's'}
       </div>
     </div>
   );

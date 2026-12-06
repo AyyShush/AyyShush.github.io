@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { EXTRA_ICONS, ORIGINAL_ICONS, resolveWindow, START_ITEMS, windowIdForPath } from './apps';
-import { simulatedStats } from './apps/InternetExplorer';
+import { routes } from '../app/routes';
+import { projects } from '../content';
+import {
+  EXTRA_ICONS,
+  ORIGINAL_ICONS,
+  resolveWindow,
+  routeTarget,
+  START_ITEMS,
+  windowIdForPath,
+} from './apps';
+import { parseAddress, simulatedStats } from './apps/InternetExplorer';
 import { cvText } from './apps/Notepad';
+import { FOLDERS, parentOf, readmeText } from './fs';
 import { THEMES } from './prefs';
 
 describe('original desktop', () => {
@@ -42,7 +52,10 @@ describe('original desktop', () => {
 
   it('opens every icon to a real window or link', () => {
     for (const l of [...ORIGINAL_ICONS, ...EXTRA_ICONS])
-      if (l.launch.kind === 'window') expect(resolveWindow(l.launch.id), l.label).not.toBeNull();
+      if (l.launch.kind === 'window') {
+        const t = routeTarget(l.launch.id);
+        expect(t && resolveWindow(t.window), l.label).toBeTruthy();
+      }
   });
 
   it('has the seven original themes in the original order and mapping', () => {
@@ -58,10 +71,61 @@ describe('original desktop', () => {
   });
 
   it('resolves desktop deep links and old Youtoob links', () => {
-    expect(windowIdForPath('youtoob')).toBe('ie');
+    expect(routeTarget('youtoob')).toEqual({ window: 'ie', page: { kind: 'home' } });
     expect(windowIdForPath('messenger')).toBe('messenger');
-    expect(windowIdForPath('/projects/observatory/')).toBe('/projects/observatory/');
     expect(windowIdForPath('/')).toBeNull();
+  });
+});
+
+describe('native apps for site routes (no generic route windows)', () => {
+  it('maps each route to its own app', () => {
+    expect(routeTarget('/projects/')).toEqual({ window: '/projects/' });
+    expect(resolveWindow('/projects/')?.title).toBe('Projects');
+    expect(resolveWindow('/about/')?.title).toMatch(/^System Properties/);
+    expect(resolveWindow('/infrastructure/')?.title).toBe('My Computer');
+    expect(routeTarget('/projects/observatory/')).toEqual({
+      window: 'ie',
+      page: { kind: 'route', path: '/projects/observatory/' },
+    });
+    expect(routeTarget('/blog/')?.window).toBe('ie');
+    expect(routeTarget('/contact/')?.window).toBe('ie');
+    expect(routeTarget('/projects/nope/')).toBeNull();
+  });
+
+  it('gives every public route a native target', () => {
+    for (const r of routes.filter((r) => r.path !== '/'))
+      expect(resolveWindow(routeTarget(r.path)?.window ?? ''), r.path).toBeTruthy();
+  });
+
+  it('has one folder per project with a README and a case study, under its category', () => {
+    for (const p of projects) {
+      const f = FOLDERS[`project:${p.slug}`];
+      expect(f.items.map((i) => i.label).slice(0, 2)).toEqual(['README.txt', 'Case study.htm']);
+      expect(parentOf(f.id)).toBe(`category:${p.category}`);
+      expect(resolveWindow(`readme:${p.slug}`)).toBeTruthy();
+      expect(readmeText(p)).toContain(p.pitch);
+    }
+    expect(parentOf('category:games')).toBe('Projects');
+  });
+
+  it('keeps the original Browser Games folder', () => {
+    expect(FOLDERS.BrowserGames.items.slice(0, 3).map((i) => i.label)).toEqual([
+      'Instable.exe',
+      'Escape.exe',
+      'Itch.io',
+    ]);
+  });
+
+  it('only accepts allowlisted addresses in Internet Explorer', () => {
+    expect(parseAddress('http://ayyshush.dev/projects/observatory/')).toEqual({
+      kind: 'route',
+      path: '/projects/observatory/',
+    });
+    expect(parseAddress('ayyshush.dev/blog')).toEqual({ kind: 'route', path: '/blog/' });
+    expect(parseAddress('www.youtoob.com')).toEqual({ kind: 'home' });
+    expect(parseAddress('https://evil.example/')).toBeNull();
+    expect(parseAddress('javascript:alert(1)')).toBeNull();
+    expect(parseAddress('/desktop/')).toBeNull();
   });
 });
 

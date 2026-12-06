@@ -12,7 +12,8 @@ const BUDGETS = {
   // 70.6 KB on the first build. Every other Web edition page ships no JavaScript (checked below).
   'index.html': { js: 75, css: 8 },
   'about/index.html': { js: 0, css: 8 },
-  // React, the shared content model and the restored original apps.
+  // React, the shared content model and the desktop's own apps. Internet Explorer, Messenger,
+  // System Properties and My Computer load on first open (lazy chunks, not counted here).
   'desktop/index.html': { js: 100, css: 9 },
   // The archived OldPortfolio.exe adventure (React + content, no window manager).
   'oldportfolio/index.html': { js: 90, css: 6 },

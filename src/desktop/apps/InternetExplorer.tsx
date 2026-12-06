@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { findRoute } from '../../app/routes';
+import { OsMark } from '../../components/OsMark';
 import { type Video, videos, youtoobComments } from '../../content';
 import { load, save } from '../../lib/storage';
-
-type Page = { kind: 'home' } | { kind: 'video'; id: string };
+import { browser, currentPage, type Page, pageForPath } from '../browser';
 
 /** Stable pseudo-random numbers per video, so "simulated" stats don't change on every render. */
 function seeded(key: string) {
@@ -24,25 +25,62 @@ export function simulatedStats(id: string) {
 }
 
 const THUMBS = 'nos.ytThumbs';
+const SITE = 'http://ayyshush.dev';
+const YT = 'http://www.youtoob.com';
+
+const addressOf = (p: Page) =>
+  p.kind === 'home' ? YT : p.kind === 'video' ? `${YT}/watch?v=${p.id}` : `${SITE}${p.path}`;
+
+/** Only this site's own routes and Youtoob's local pages can be typed into the address bar. */
+export function parseAddress(raw: string): Page | null {
+  const v = raw
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '');
+  if (/^youtoob\.com\/?$/i.test(v)) return { kind: 'home' };
+  const watch = /^youtoob\.com\/watch\?v=([\w-]{6,20})$/i.exec(v);
+  if (watch) return videos.some((x) => x.id === watch[1]) ? { kind: 'video', id: watch[1] } : null;
+  const site = /^(?:ayyshush\.dev)?(\/[\w/-]*)$/i.exec(v);
+  if (!site) return null;
+  const path = site[1].endsWith('/') ? site[1] : `${site[1]}/`;
+  return pageForPath(path);
+}
+
+const LINKS: { label: string; page: Page }[] = [
+  { label: 'Youtoob', page: { kind: 'home' } },
+  { label: 'DevBlog', page: { kind: 'route', path: '/blog/' } },
+  { label: 'Work with me', page: { kind: 'route', path: '/contact/' } },
+];
 
 /**
- * Portfolio Videos: an Internet Explorer window around the Youtoob home and video pages.
- * Back, Forward and Refresh only move within these local pages. Nothing is requested from
- * YouTube until the visitor opts in to thumbnails or presses play.
+ * Internet Explorer: Youtoob's home and watch pages, plus this site's case studies, articles and
+ * contact page rendered as web pages. Back, Forward, Refresh and Home move through the shared
+ * local history (browser.ts). The address bar accepts only allowlisted local addresses; nothing
+ * external is fetched or framed except a YouTube video the visitor chooses to play.
  */
 export function InternetExplorer() {
-  const [hist, setHist] = useState<{ pages: Page[]; i: number }>({
-    pages: [{ kind: 'home' }],
-    i: 0,
-  });
-  const [reloads, setReloads] = useState(0);
-  const page = hist.pages[hist.i];
-  const go = (p: Page) =>
-    setHist(({ pages, i }) => ({ pages: [...pages.slice(0, i + 1), p], i: i + 1 }));
-  const step = (d: number) =>
-    setHist((h) => ({ ...h, i: Math.min(Math.max(h.i + d, 0), h.pages.length - 1) }));
-  const address =
-    page.kind === 'home' ? 'http://www.youtoob.com' : `http://www.youtoob.com/watch?v=${page.id}`;
+  const state = useSyncExternalStore(browser.subscribe, browser.get, browser.get);
+  const page = currentPage(state);
+  const [typed, setTyped] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const go = (p: Page) => {
+    setError(null);
+    browser.go(p);
+  };
+
+  // Keep the desktop's deep link in step with the page on show (no extra history entries).
+  useEffect(() => {
+    setTyped(null);
+    if (page.kind === 'route' && decodeURIComponent(window.location.hash.slice(1)) !== page.path)
+      history.replaceState(history.state, '', `#${page.path}`);
+  }, [page]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const p = parseAddress(typed ?? addressOf(page));
+    if (p) go(p);
+    else setError(typed ?? '');
+  };
 
   return (
     <div className="ie">
@@ -55,7 +93,15 @@ export function InternetExplorer() {
         <span>Help</span>
       </div>
       <div className="ie-toolbar">
-        <button type="button" className="ie-btn" onClick={() => step(-1)} disabled={hist.i === 0}>
+        <button
+          type="button"
+          className="ie-btn"
+          onClick={() => {
+            setError(null);
+            browser.step(-1);
+          }}
+          disabled={state.i === 0}
+        >
           <span aria-hidden="true">⇦</span>
           <br />
           Back
@@ -63,17 +109,32 @@ export function InternetExplorer() {
         <button
           type="button"
           className="ie-btn"
-          onClick={() => step(1)}
-          disabled={hist.i === hist.pages.length - 1}
+          onClick={() => {
+            setError(null);
+            browser.step(1);
+          }}
+          disabled={state.i === state.pages.length - 1}
         >
           <span aria-hidden="true">⇨</span>
           <br />
           Forward
         </button>
-        <button type="button" className="ie-btn" onClick={() => setReloads((n) => n + 1)}>
+        <button
+          type="button"
+          className="ie-btn"
+          onClick={() => {
+            setError(null);
+            browser.reload();
+          }}
+        >
           <span aria-hidden="true">⟳</span>
           <br />
           Refresh
+        </button>
+        <button type="button" className="ie-btn" onClick={() => go({ kind: 'home' })}>
+          <span aria-hidden="true">⌂</span>
+          <br />
+          Home
         </button>
         <button type="button" className="ie-btn" disabled title="Not available">
           <span aria-hidden="true">☆</span>
@@ -81,19 +142,73 @@ export function InternetExplorer() {
           Favorites
         </button>
       </div>
-      <div className="ie-address-bar">
+      <form className="ie-address-bar" onSubmit={submit}>
         <label htmlFor="ie-address-input">Address : </label>
-        <input id="ie-address-input" type="text" value={address} readOnly />
-        <button type="button" className="ie-go-btn" disabled>
+        <input
+          id="ie-address-input"
+          type="text"
+          value={typed ?? addressOf(page)}
+          onChange={(e) => setTyped(e.target.value)}
+          spellCheck={false}
+          autoComplete="off"
+        />
+        <button type="submit" className="ie-go-btn">
           Go
         </button>
-      </div>
-      <div className="ie-browser-content" key={`${hist.i}-${reloads}`}>
-        <Youtoob page={page} go={go} />
+      </form>
+      <nav className="ie-links" aria-label="Links">
+        <span aria-hidden="true">Links</span>
+        {LINKS.map((l) => (
+          <button key={l.label} type="button" className="linklike" onClick={() => go(l.page)}>
+            {l.label}
+          </button>
+        ))}
+      </nav>
+      <div className="ie-browser-content" key={`${state.i}-${state.reloads}`}>
+        {error !== null ? (
+          <CannotDisplay address={error} />
+        ) : page.kind === 'route' ? (
+          <SitePage path={page.path} />
+        ) : (
+          <Youtoob page={page} go={go} />
+        )}
       </div>
       <div className="ie-browser-footer-bar">
-        <span>Document Ready</span>
+        <span>{error !== null ? 'Error on page' : 'Done'}</span>
+        <span>{page.kind === 'route' ? 'Internet' : 'Local intranet'}</span>
       </div>
+    </div>
+  );
+}
+
+/** A page of this site, rendered from the shared content as a web page inside the browser. */
+function SitePage({ path }: { path: string }) {
+  const route = findRoute(path);
+  return (
+    <div className="ie-site">
+      <header className="ie-site-header">
+        <OsMark size={20} /> <span>ayyshush.dev</span>
+      </header>
+      <main className="ie-site-main">
+        <h1>{route.title}</h1>
+        {route.render()}
+      </main>
+    </div>
+  );
+}
+
+function CannotDisplay({ address }: { address: string }) {
+  return (
+    <div className="ie-error">
+      <h1>The page cannot be displayed</h1>
+      <p>
+        <code>{address || '(empty)'}</code> is not available in this browser. It only opens this
+        site's own pages and Youtoob.
+      </p>
+      <ul>
+        <li>Check the address for typing errors.</li>
+        <li>Use the Links bar or the Home button.</li>
+      </ul>
     </div>
   );
 }

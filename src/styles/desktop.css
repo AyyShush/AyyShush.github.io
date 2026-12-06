@@ -1031,8 +1031,6 @@ button:disabled {
 #applyTheme {
   display: block;
   margin: 10px auto;
-  padding: 5px 10px;
-  font: 14px var(--font-ui);
 }
 
 /* Message boxes (About, Format C:) */
@@ -1064,19 +1062,246 @@ button:disabled {
   background: #2a5fd0;
   border-radius: 50%;
 }
-.message-box button {
-  min-width: 80px;
-  padding: 4px 10px;
-  font: inherit;
-}
 
-.control-panel fieldset {
-  margin: 0 0 12px;
-  border: 1px solid var(--xp-dark);
-}
 .control-panel label {
   display: block;
   margin: 4px 0;
+}
+
+/*
+ * Shared retro primitives. One push button for every dialog and settings control (75 x 23 px,
+ * the classic dialog button), one tab strip, one group box. Apps keep their own layouts.
+ */
+.xp-button {
+  min-width: 75px;
+  min-height: 23px;
+  padding: 2px 12px;
+  color: #000;
+  font:
+    12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  background: var(--xp);
+  border: 1px solid;
+  border-color: #fff var(--xp-dark) var(--xp-dark) #fff;
+  box-shadow: 1px 1px 0 #000;
+}
+.xp-button:active:not(:disabled) {
+  border-color: var(--xp-dark) #fff #fff var(--xp-dark);
+  box-shadow: inset 1px 1px 0 #000;
+}
+.xp-button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+.xp-dialog {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px;
+  font:
+    12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  background: var(--xp);
+}
+.xp-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.xp-tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.xp-tablist {
+  display: flex;
+  gap: 2px;
+  padding-left: 2px;
+}
+.xp-tab {
+  position: relative;
+  top: 1px;
+  padding: 3px 10px;
+  color: #000;
+  font: inherit;
+  background: var(--xp);
+  border: 1px solid var(--xp-dark);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+.xp-tab[aria-selected="true"] {
+  z-index: 1;
+  padding-bottom: 5px;
+  margin-top: -2px;
+  background: #fff;
+  border-top: 2px solid var(--title-bar-bg);
+}
+.xp-tabpanel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--xp-dark);
+}
+.xp-group {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--xp-dark);
+}
+.xp-group legend {
+  padding: 0 4px;
+  font-weight: bold;
+}
+.xp-group ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.xp-label {
+  margin: 8px 0 2px;
+  font-weight: bold;
+}
+.xp-indent {
+  margin: 0 0 0 16px;
+}
+.xp-indent p {
+  margin: 0 0 6px;
+}
+.sysprops-general {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.xp-section-title {
+  margin: 12px 0 8px;
+  padding-bottom: 2px;
+  color: #215dc6;
+  font:
+    bold 12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  border-bottom: 1px solid #a4b7e6;
+}
+
+/* Explorer additions: status bar, details pane, empty folders. */
+.explorer-status {
+  padding: 3px 8px;
+  font:
+    12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  background: var(--xp);
+  border-top: 1px solid var(--xp-dark);
+}
+.sidebar-details {
+  padding: 5px 10px;
+  font:
+    12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.folder-empty {
+  color: #666;
+  font-size: 12px;
+}
+
+/* My Computer */
+.my-computer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 16px 16px;
+  font:
+    12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  background: #fff;
+}
+.mc-layers {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-layers li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mc-tag {
+  padding: 0 6px;
+  font-size: 11px;
+  background: #eef;
+  border: 1px solid #99c;
+}
+.mc-tag-planned {
+  background: #fff6d5;
+  border-color: #cb9;
+}
+
+/* Internet Explorer: links bar, site pages and the error page. */
+.ie-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 10px;
+  font:
+    12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  background: var(--xp);
+  border-bottom: 1px solid var(--xp-dark);
+}
+.ie-links > span {
+  color: #555;
+}
+.ie-browser-footer-bar {
+  display: flex;
+  justify-content: space-between;
+}
+.ie-site {
+  min-height: 100%;
+  color: #222;
+  font:
+    15px / 1.55 var(--font-body, system-ui),
+    sans-serif;
+  background: #fff;
+}
+.ie-site-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  font-family: var(--font-ui);
+  background: #ffe6f5;
+  border-bottom: 2px solid #ffb3e6;
+}
+.ie-site-main {
+  max-width: 760px;
+  padding: 16px 20px 32px;
+}
+.ie-site-main h1 {
+  margin: 0 0 12px;
+  font: 1.8rem var(--font-ui);
+}
+.ie-error {
+  max-width: 560px;
+  padding: 20px;
+  font:
+    13px Tahoma,
+    var(--font-ui),
+    sans-serif;
+}
+.ie-error h1 {
+  font-size: 1.2rem;
 }
 
 @media (max-width: 767px) {

@@ -1,6 +1,7 @@
 import {
   type CSSProperties,
   memo,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -20,9 +21,11 @@ import {
   type Launcher,
   ORIGINAL_ICONS,
   resolveWindow,
+  routeTarget,
   START_ITEMS,
   windowIdForPath,
 } from './apps';
+import { browser } from './browser';
 import { iconHandlers } from './iconHandlers';
 import { BOOT_STYLES, type BootStyle, PrefsContext, THEME_IDS, type ThemeId } from './prefs';
 import { Window } from './Window';
@@ -76,14 +79,17 @@ export default function Desktop() {
   // Opening a routed window writes its path to the hash. The hash listener is idempotent, so
   // back/forward and deep links (/desktop/#/projects/observatory/) take the same path.
   const open = useCallback((id: string) => {
-    const t = resolveWindow(id);
-    if (!t) return false;
+    const target = routeTarget(id);
+    const t = target && resolveWindow(target.window);
+    if (!target || !t) return false;
+    if (target.page) browser.go(target.page);
     const vp = viewport();
     const size = t.size?.(vp.width, vp.height);
     dispatch({ type: 'open', spec: { id: t.id, title: t.title, icon: t.icon, ...size } });
     setStartOpen(false);
     setMenu(null);
-    if (t.id.startsWith('/') && pathFromHash() !== t.id) window.location.hash = t.id;
+    // Site paths are deep links: keep the address in step (Internet Explorer updates it too).
+    if (id.startsWith('/') && pathFromHash() !== id) window.location.hash = id;
     return true;
   }, []);
   const close = useCallback((id: string) => dispatch({ type: 'close', id }), []);
@@ -99,8 +105,8 @@ export default function Desktop() {
 
   useEffect(() => {
     const fromHash = () => {
-      const id = windowIdForPath(pathFromHash() ?? '');
-      if (id) open(id);
+      const path = pathFromHash();
+      if (path) open(path);
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);
@@ -192,6 +198,7 @@ export default function Desktop() {
       restart: () => {
         sound.stop();
         dispatch({ type: 'reset' });
+        browser.reset();
         setStartOpen(false);
         setMenu(null);
         setSelected(null);
@@ -202,7 +209,7 @@ export default function Desktop() {
     [theme, boot, sound, open, close],
   );
 
-  const navigate = useCallback((href: string) => open(windowIdForPath(href) ?? ''), [open]);
+  const navigate = useCallback((href: string) => open(href), [open]);
 
   // Desktop-only context menu: right-click, long-press or Shift+F10 on the desktop itself.
   // Windows, the taskbar and text keep the browser's own menu.
@@ -383,7 +390,11 @@ export default function Desktop() {
 
 /** Content depends only on the id, so dragging or focusing a window never re-renders it. */
 const WindowContent = memo(function WindowContent({ id }: { id: string }) {
-  return <>{resolveWindow(id)?.render()}</>;
+  return (
+    <Suspense fallback={<p className="window-loading">Loading…</p>}>
+      {resolveWindow(id)?.render()}
+    </Suspense>
+  );
 });
 
 const MENU = [

@@ -14,7 +14,7 @@ export function MessageBox({ id, text }: { id: string; text: string }) {
         </span>
         {text}
       </p>
-      <button type="button" ref={ok} onClick={() => close(id)}>
+      <button type="button" className="xp-button" ref={ok} onClick={() => close(id)}>
         OK
       </button>
     </div>

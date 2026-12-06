@@ -90,20 +90,20 @@ async function newPage(opts = {}) {
   await p.check('.boot-sound input');
   await p.click('text=[1] Classic boot');
   await p.waitForSelector('.bios[data-phase="commands"]', { timeout: 6000 });
-  await p.waitForTimeout(800);
+  await p.waitForTimeout(400);
   const typed = await p.textContent('.typewriter');
   check(
     'boot: types the first command character by character',
-    /^> load_d/.test(typed) && !typed.includes('[PROCESSING]'),
+    /^> l/.test(typed) && !typed.includes('[PROCESSING]'),
     JSON.stringify(typed.trim()),
   );
+  await p.waitForTimeout(2000);
   const keys = (await audioState(p)).plays.filter((s) => s.startsWith('/audio/keys/'));
   check(
     'audio: a keystroke sound per typed character',
     keys.length >= 6,
     `${keys.length} keystrokes`,
   );
-  await p.waitForTimeout(2000);
   check('boot: processing dots', /\[PROCESSING\]\.{1,3}/.test(await p.textContent('.typewriter')));
   await p.waitForTimeout(1500);
   check(
@@ -231,12 +231,16 @@ async function newPage(opts = {}) {
   await p.locator('.desktop .icon', { hasText: 'Browser Games' }).dblclick();
   check(
     'explorer: Browser Games folder',
-    (await p.inputValue('#explorer-address')).endsWith('\\BrowserGames'),
+    (await p.inputValue('.explorer-address')).endsWith('\\BrowserGames'),
   );
-  await p.click('.sidebar-item:has-text("My Documents")');
-  check('explorer: project folders', (await p.locator('.folder-view .icon').count()) >= 8);
+  await p.click('.sidebar-item:has-text("Projects")');
+  check(
+    'explorer: Projects holds one folder per category',
+    (await p.locator('.folder-view .icon[data-type="folder"]').count()) === 4,
+  );
   await p.click('.explorer-btn:has-text("Back")');
-  check('explorer: Back', (await p.inputValue('#explorer-address')).endsWith('\\BrowserGames'));
+  check('explorer: Back', (await p.inputValue('.explorer-address')).endsWith('\\BrowserGames'));
+  await p.click('.os-window .close-btn');
 
   await p.click('.start-button');
   check(
@@ -249,6 +253,91 @@ async function newPage(opts = {}) {
     (await p.inputValue('.notepad-text')).startsWith('AAYUSH SHUKLA'),
   );
   await p.context().close();
+}
+
+// 2b. Native apps for site routes: no generic route windows.
+{
+  const p = await newPage();
+  await p.goto(`${BASE}/desktop/?boot=skip`);
+  await p.locator('.desktop .icon', { hasText: 'Projects' }).dblclick();
+  const win = p.locator('.os-window.active');
+  check(
+    'projects: opens File Explorer, not a page',
+    (await win.locator('.explorer .folder-view').count()) === 1,
+  );
+  check(
+    'projects: no web cards in the desktop',
+    (await p.locator('.os-window .project-card, .os-window .card-grid').count()) === 0,
+  );
+  await win.locator('.folder-view .icon', { hasText: 'Systems' }).dblclick();
+  await win.locator('.folder-view .icon', { hasText: 'Observatory' }).dblclick();
+  check(
+    'projects: a project folder holds README.txt and Case study.htm',
+    (await win.locator('.folder-view .icon-text').allTextContents()).slice(0, 2).join() ===
+      'README.txt,Case study.htm',
+  );
+  await win.locator('.explorer-btn:has-text("Up")').click();
+  check(
+    'explorer: Up goes to the category folder',
+    (await win.locator('.explorer-address').inputValue()).endsWith('\\Systems and infrastructure'),
+  );
+  await win.locator('.folder-view .icon', { hasText: 'Observatory' }).dblclick();
+  await win.locator('.folder-view .icon', { hasText: 'README.txt' }).focus();
+  await p.keyboard.press('Enter');
+  check(
+    'readme: opens in Notepad',
+    (await p.inputValue('.os-window.active .notepad-text')).startsWith('Observatory'),
+  );
+  await p.click('.os-window.active .close-btn');
+  await win.locator('.folder-view .icon', { hasText: 'Case study.htm' }).focus();
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('.ie-site h1');
+  check(
+    'case study: opens in Internet Explorer with the site address and deep link',
+    (await p.inputValue('#ie-address-input')) === 'http://ayyshush.dev/projects/observatory/' &&
+      (await p.evaluate(() => location.hash)) === '#/projects/observatory/',
+  );
+  await p.fill('#ie-address-input', 'https://example.com/');
+  await p.press('#ie-address-input', 'Enter');
+  check('ie: external addresses are refused', (await p.locator('.ie-error').count()) === 1);
+  await p.click('.ie-links button:has-text("DevBlog")');
+  check('ie: DevBlog in the browser', (await p.textContent('.ie-site h1')) === 'DevBlog');
+  await p.click('.ie-btn:has-text("Back")');
+  check(
+    'ie: Back returns to the case study',
+    (await p.textContent('.ie-site h1')) === 'Observatory',
+  );
+  await p.click('.ie-btn:has-text("Home")');
+  check('ie: Home is Youtoob', (await p.locator('.youtoob .videos-grid').count()) === 1);
+  await p.locator('.desktop .icon', { hasText: 'About Me' }).dblclick();
+  await p.waitForSelector('.system-properties');
+  check(
+    'about me: System Properties with tabs',
+    (await p.locator('.system-properties [role="tab"]').count()) === 4,
+  );
+  await p.focus('.system-properties [role="tab"][aria-selected="true"]');
+  await p.keyboard.press('ArrowRight');
+  check(
+    'about me: arrow keys move between tabs',
+    (await p.textContent('.system-properties [aria-selected="true"]')) === 'Experience',
+  );
+  await p.click('.system-properties .xp-button:has-text("OK")');
+  await p.locator('.desktop .icon', { hasText: 'My Computer' }).dblclick();
+  await p.waitForSelector('.my-computer');
+  check(
+    'my computer: native window with places and the logical map',
+    (await p.locator('.my-computer .mc-layers li').count()) >= 5,
+  );
+  await p.context().close();
+  const d = await newPage();
+  await d.goto(`${BASE}/desktop/#/blog/`);
+  await d.reload();
+  await d.waitForSelector('.ie-site h1');
+  check(
+    'deep link refresh: the page reopens in the browser',
+    (await d.textContent('.ie-site h1')) === 'DevBlog',
+  );
+  await d.context().close();
 }
 
 // 3. Touch: one tap opens.

@@ -36,7 +36,7 @@ export function Themes() {
           </label>
         ))}
       </fieldset>
-      <button type="submit" id="applyTheme">
+      <button type="submit" id="applyTheme" className="xp-button">
         Apply
       </button>
     </form>

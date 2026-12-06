@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode } from 'react';
 import { findRoute, NOT_FOUND } from '../app/routes';
+import { profile, projectBySlug } from '../content';
 import { FileExplorer } from './apps/FileExplorer';
-import { InternetExplorer } from './apps/InternetExplorer';
 import { MessageBox } from './apps/MessageBox';
-import { Messenger } from './apps/Messenger';
-import { Notepad } from './apps/Notepad';
+import { cvText, Notepad } from './apps/Notepad';
 import { Themes } from './apps/Themes';
+import { type Page, pageForPath } from './browser';
 import { ControlPanel } from './ControlPanel';
+import { readmeText } from './fs';
 import type { WinSpec } from './windows';
 
 export interface AppDef {
@@ -17,9 +18,24 @@ export interface AppDef {
   size?: (vw: number, vh: number) => { w: number; h: number };
 }
 
+// Larger apps load on first open, so the desktop itself starts fast (see scripts/size-budget.mjs).
+const InternetExplorer = lazy(() =>
+  import('./apps/InternetExplorer').then((m) => ({ default: m.InternetExplorer })),
+);
+const Messenger = lazy(() => import('./apps/Messenger').then((m) => ({ default: m.Messenger })));
+const SystemProperties = lazy(() =>
+  import('./apps/SystemApps').then((m) => ({ default: m.SystemProperties })),
+);
+const MyComputer = lazy(() => import('./apps/SystemApps').then((m) => ({ default: m.MyComputer })));
+
+const explorerSize = (vw: number, vh: number) => ({
+  w: Math.max(640, vw * 0.45),
+  h: Math.max(480, vh * 0.65),
+});
+
 /**
- * Desktop-only apps from the original Nostalgia OS. Everything else is a Web edition route,
- * so the route table stays the only place page content is mapped.
+ * Every desktop window is a native app. Site routes map to apps explicitly (routeTarget below);
+ * no Web edition page is ever dropped into a generic window.
  */
 const APPS: Record<string, AppDef> = {
   messenger: {
@@ -35,15 +51,39 @@ const APPS: Record<string, AppDef> = {
     size: (vw, vh) => ({ w: Math.max(760, vw * 0.55), h: vh * 0.8 }),
   },
   explorer: {
-    title: 'File Explorer',
+    title: 'BrowserGames',
     icon: '/icons/xp-folder.png',
-    render: () => <FileExplorer />,
-    size: (vw, vh) => ({ w: Math.max(640, vw * 0.45), h: Math.max(480, vh * 0.65) }),
+    render: () => <FileExplorer start="BrowserGames" />,
+    size: explorerSize,
+  },
+  '/projects/': {
+    title: 'Projects',
+    icon: '/icons/xp-folder.png',
+    render: () => <FileExplorer start="Projects" />,
+    size: explorerSize,
+  },
+  docs: {
+    title: 'My Documents',
+    icon: '/icons/xp-folder.png',
+    render: () => <FileExplorer start="MyDocuments" />,
+    size: explorerSize,
+  },
+  '/about/': {
+    title: 'System Properties: About Me',
+    icon: '/icons/computer.svg',
+    render: () => <SystemProperties />,
+    size: () => ({ w: 520, h: 560 }),
+  },
+  '/infrastructure/': {
+    title: 'My Computer',
+    icon: '/icons/computer.svg',
+    render: () => <MyComputer />,
+    size: (vw, vh) => ({ w: Math.max(640, vw * 0.5), h: Math.max(480, vh * 0.7) }),
   },
   cv: {
-    title: 'AayushCV.txt',
+    title: 'AayushCV.txt - Notepad',
     icon: '/icons/txt.png',
-    render: () => <Notepad />,
+    render: () => <Notepad name="AayushCV.txt" text={cvText()} download={profile.cvHref} />,
     size: (vw, vh) => ({ w: vw * 0.5, h: vh * 0.7 }),
   },
   themes: {
@@ -52,7 +92,12 @@ const APPS: Record<string, AppDef> = {
     render: () => <Themes />,
     size: () => ({ w: 300, h: 400 }),
   },
-  control: { title: 'Control Panel', icon: '/icons/control.svg', render: () => <ControlPanel /> },
+  control: {
+    title: 'Control Panel',
+    icon: '/icons/control.svg',
+    render: () => <ControlPanel />,
+    size: () => ({ w: 500, h: 420 }),
+  },
   about: {
     title: 'About',
     icon: '/icons/start-logo.png',
@@ -68,7 +113,7 @@ const APPS: Record<string, AppDef> = {
 };
 
 /** Old ids kept working for bookmarked deep links. */
-const ALIASES: Record<string, string> = { youtoob: 'ie' };
+const ALIASES: Record<string, string> = {};
 
 export type Launch =
   | { kind: 'window'; id: string }
@@ -86,7 +131,7 @@ const ext = (href: string) => ({ kind: 'link', href, newTab: true }) as const;
 /** The original desktop, in its original order, followed by the newer portfolio windows. */
 export const ORIGINAL_ICONS: Launcher[] = [
   { label: 'Contact Me!', icon: '/icons/msn.png', launch: win('messenger') },
-  { label: 'Portfolio Videos', icon: '/icons/ie.png', launch: win('ie') },
+  { label: 'Portfolio Videos', icon: '/icons/ie.png', launch: win('youtoob') },
   { label: 'Itch.io', icon: '/icons/itch.png', launch: ext('https://ayyshush.itch.io/') },
   { label: 'AayushCV.txt', icon: '/icons/txt.png', launch: win('cv') },
   {
@@ -132,20 +177,46 @@ export const START_ITEMS: Launcher[] = [
   ].map(byLabel),
 ];
 
+export interface Target {
+  /** The window that shows it. */
+  window: string;
+  /** For Internet Explorer: the page to show. */
+  page?: Page;
+}
+
+/**
+ * What opening an id or a site path does: a window, and for the browser a page. Returns null
+ * for anything the desktop has no app for (the home page is the Web edition itself).
+ */
+export function routeTarget(id: string): Target | null {
+  if (id === 'youtoob') return { window: 'ie', page: { kind: 'home' } };
+  const appId = ALIASES[id] ?? id;
+  if (APPS[appId]) return { window: appId };
+  const readme = /^readme:(.+)$/.exec(id);
+  if (readme) return projectBySlug(readme[1]) ? { window: id } : null;
+  const route = findRoute(id);
+  if (route === NOT_FOUND || route.path === '/') return null;
+  if (APPS[route.path]) return { window: route.path };
+  const page = pageForPath(route.path);
+  return page ? { window: 'ie', page } : null;
+}
+
 /** Returns a window id for a path, or null if the desktop has no window for it. */
 export function windowIdForPath(path: string): string | null {
-  if (APPS[path] || ALIASES[path]) return ALIASES[path] ?? path;
-  const route = findRoute(path);
-  // The home page has no window: it is the Web edition itself.
-  return route === NOT_FOUND || route.path === '/' ? null : route.path;
+  return routeTarget(path)?.window ?? null;
 }
 
 export function resolveWindow(id: string): (WinSpec & AppDef) | null {
-  const appId = ALIASES[id] ?? id;
-  const app = APPS[appId];
-  if (app) return { id: appId, ...app };
-  const routeId = windowIdForPath(id);
-  if (!routeId) return null;
-  const r = findRoute(routeId);
-  return { id: routeId, title: r.title, icon: r.icon ?? '/icons/file.svg', render: r.render };
+  const app = APPS[id];
+  if (app) return { id, ...app };
+  const readme = /^readme:(.+)$/.exec(id);
+  const p = readme && projectBySlug(readme[1]);
+  if (!p) return null;
+  return {
+    id,
+    title: 'README.txt - Notepad',
+    icon: '/icons/txt.png',
+    render: () => <Notepad name={`${p.title} README.txt`} text={readmeText(p)} />,
+    size: () => ({ w: 560, h: 460 }),
+  };
 }

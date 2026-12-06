@@ -70,13 +70,22 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] Sound off by default, refused playback retried on the next gesture, reused keystroke elements.
 - [ ] Manual listening and real touch devices (not possible here).
 
+## Phase 8: native apps (spec 03, batches 2 and 3)
+
+- [x] No generic route windows: every site route maps to a native app (`routeTarget` in `apps.tsx`); a unit test covers every public route.
+- [x] One desktop file system (`fs.ts`) for Explorer: Projects by category, project folders with README.txt (Notepad) and Case study.htm (Internet Explorer), Up button, details pane, status bar.
+- [x] Internet Explorer shows case studies, DevBlog and contact as pages with shared history (`browser.ts`), Home, Links and an allowlisted address bar; external addresses get the "cannot be displayed" page.
+- [x] About Me as System Properties; My Computer with places, logical system map and public status.
+- [x] Shared retro primitives: one dialog push button, tabs and group boxes.
+- [ ] Task Manager and desktop gadgets (with the Observatory batch).
+
 ## Tests run (latest batch)
 
-- `npx vitest run`: 61 passed (boot state machine, hand-off, sound lifecycle, desktop mapping, apps, earlier suites).
+- `npx vitest run`: 66 passed (native app routing, file system, address allowlist, boot state machine, hand-off, sound lifecycle, desktop mapping, apps, earlier suites).
 - `npx tsc --noEmit`, `npx biome ci .`: clean.
-- `npm run build`, `npm run size`: pass. Root `/` JS 70.6 KB of 75 KB (React plus the shared boot module, the same chunks `/desktop/` loads); other Web pages 0 KB; Desktop 96.3 of 100 KB; OldPortfolio 80.2 of 90 KB.
+- `npm run build`, `npm run size`: pass. Root `/` JS 70.6 KB of 75 KB (React plus the shared boot module, the same chunks `/desktop/` loads); other Web pages 0 KB; Desktop 95.0 of 100 KB (larger apps load on first open); OldPortfolio 80.2 of 90 KB.
 - `node e2e/entry.mjs` against `vite preview` of the production build: 59 checks passed (no-JS root and routes, root vs desktop BIOS geometry at five viewports, scroll and no auto-boot, keyboard, mouse and touch for both modes, measured phases: quick about 1.7 s, classic about 26.4 s, skip early/mid/splash, cancel, restart, back and refresh, revisit, preference override, deep links, reduced motion, audio allowed/refused/mute/replay).
-- `node e2e/restoration.mjs`: 47 checks passed.
+- `node e2e/restoration.mjs`: 61 checks passed (now including the native apps).
 - Not verified here: listening by ear, real touch devices, screen readers, real 404 status on Pages. The browser checks are not in CI (Playwright is not a project dependency).
 
 ## Known gaps
