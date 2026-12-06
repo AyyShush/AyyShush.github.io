@@ -18,6 +18,8 @@ export interface Profile {
   /** null until Aayush approves a professional contact route. */
   contactHref: string | null;
   availability: string;
+  /** A short, real recommendation quote, attributed by role only. */
+  quote?: { text: string; source: string };
 }
 
 export interface Experience {
@@ -29,8 +31,16 @@ export interface Experience {
   points: string[];
 }
 
+export interface Education {
+  id: string;
+  qualification: string;
+  institution: string;
+  period: string;
+  points: string[];
+}
+
 export type ProjectStatus = 'active' | 'in-development' | 'archived';
-export type ProjectCategory = 'systems' | 'bots' | 'web' | 'games';
+export type ProjectCategory = 'work' | 'systems' | 'bots' | 'web' | 'xr' | 'games';
 
 export interface ProjectSection {
   heading: string;
@@ -44,6 +54,12 @@ export interface Project {
   category: ProjectCategory;
   status: ProjectStatus;
   role: string;
+  /** When it was made, only where a source confirms it. */
+  period?: string;
+  /** Where it was made, for example a degree course or a game jam. */
+  context?: string;
+  /** A video from the shared video list that shows the project. */
+  video?: string;
   stack: string[];
   featured: boolean;
   /** false shows an "unconfirmed" badge until Aayush signs off the wording. */

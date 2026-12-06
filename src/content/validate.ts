@@ -4,6 +4,7 @@ import { contactChannels, cvHref } from './contact';
 import { experience, services } from './profile';
 import { projects } from './projects';
 import { SLUG } from './urls';
+import { videos } from './videos';
 
 /** Returns a list of problems with the public content. The build fails if any are found. */
 export function validateContent(): string[] {
@@ -24,6 +25,8 @@ export function validateContent(): string[] {
     if (!SLUG.test(p.slug)) errors.push(`Invalid project slug "${p.slug}"`);
     if (!p.title.trim() || !p.pitch.trim())
       errors.push(`Project "${p.slug}" needs a title and pitch`);
+    if (p.video && !videos.some((v) => v.id === p.video))
+      errors.push(`Project "${p.slug}" cites unknown video "${p.video}"`);
     for (const l of p.links) {
       if (!l.href.startsWith('https://') || !safeHref(l.href)) {
         errors.push(`Project "${p.slug}" link must be https: ${l.href}`);

@@ -72,6 +72,12 @@ describe('original desktop', () => {
 
   it('resolves desktop deep links and old Youtoob links', () => {
     expect(routeTarget('youtoob')).toEqual({ window: 'ie', page: { kind: 'home' } });
+    expect(routeTarget('/desktop/#youtoob')).toEqual({ window: 'ie', page: { kind: 'home' } });
+    expect(routeTarget('video:CqUme1OFHNo')).toEqual({
+      window: 'ie',
+      page: { kind: 'video', id: 'CqUme1OFHNo' },
+    });
+    expect(routeTarget('video:nope')).toBeNull();
     expect(windowIdForPath('messenger')).toBe('messenger');
     expect(windowIdForPath('/')).toBeNull();
   });
@@ -106,6 +112,15 @@ describe('native apps for site routes (no generic route windows)', () => {
       expect(readmeText(p)).toContain(p.pitch);
     }
     expect(parentOf('category:games')).toBe('Projects');
+  });
+
+  it('opens every file in every folder', () => {
+    for (const f of Object.values(FOLDERS))
+      for (const it of f.items) {
+        if (it.type === 'folder') expect(FOLDERS[it.folder ?? ''], it.label).toBeTruthy();
+        else if (it.open) expect(routeTarget(it.open), `${f.id}/${it.label}`).toBeTruthy();
+        else expect(it.href, it.label).toMatch(/^https:\/\//);
+      }
   });
 
   it('keeps the original Browser Games folder', () => {
@@ -144,6 +159,8 @@ describe('apps', () => {
   it('AayushCV.txt contains no email address or phone number', () => {
     const text = cvText();
     expect(text).toContain('AAYUSH SHUKLA');
+    expect(text).toContain('EDUCATION');
+    expect(text).toContain('Goldsmiths');
     expect(text).not.toMatch(/@[a-z0-9-]+\.[a-z]/i);
     expect(text).not.toMatch(/\+?\d[\d ]{9,}/);
   });

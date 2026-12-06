@@ -1,6 +1,6 @@
 import { lazy, type ReactNode } from 'react';
 import { findRoute, NOT_FOUND } from '../app/routes';
-import { profile, projectBySlug } from '../content';
+import { profile, projectBySlug, videos } from '../content';
 import { FileExplorer } from './apps/FileExplorer';
 import { MessageBox } from './apps/MessageBox';
 import { cvText, Notepad } from './apps/Notepad';
@@ -197,8 +197,15 @@ export interface Target {
  * What opening an id or a site path does: a window, and for the browser a page. Returns null
  * for anything the desktop has no app for (the home page is the Web edition itself).
  */
-export function routeTarget(id: string): Target | null {
+export function routeTarget(href: string): Target | null {
+  // Links written for the Web edition (/desktop/#youtoob) open in place on the desktop.
+  const id = href.replace(/^\/desktop\/#/, '');
   if (id === 'youtoob') return { window: 'ie', page: { kind: 'home' } };
+  const video = /^video:(.+)$/.exec(id);
+  if (video)
+    return videos.some((v) => v.id === video[1])
+      ? { window: 'ie', page: { kind: 'video', id: video[1] } }
+      : null;
   const appId = ALIASES[id] ?? id;
   if (APPS[appId]) return { window: appId };
   const readme = /^readme:(.+)$/.exec(id);

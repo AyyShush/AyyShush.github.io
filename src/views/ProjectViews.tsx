@@ -9,6 +9,7 @@ import {
   type ProjectCategory,
   projectHref,
   projects,
+  videos,
 } from '../content';
 
 export function ProjectCard({ project }: { project: Project }) {
@@ -67,6 +68,7 @@ export function ProjectListView() {
 
 export function ProjectView({ project }: { project: Project }) {
   const related = articles.filter((a) => a.projectIds.includes(project.slug));
+  const video = videos.find((v) => v.id === project.video);
   return (
     <article className="prose">
       <p className="lead">{project.pitch}</p>
@@ -78,6 +80,18 @@ export function ProjectView({ project }: { project: Project }) {
         <dd>{project.stack.join(', ')}</dd>
         <dt>Category</dt>
         <dd>{categoryLabels[project.category]}</dd>
+        {project.period && (
+          <>
+            <dt>When</dt>
+            <dd>{project.period}</dd>
+          </>
+        )}
+        {project.context && (
+          <>
+            <dt>Context</dt>
+            <dd>{project.context}</dd>
+          </>
+        )}
       </dl>
       {project.highlights && (
         <section>
@@ -107,6 +121,19 @@ export function ProjectView({ project }: { project: Project }) {
         </section>
       ))}
       {!project.sections.length && <p className="muted">A full write-up is coming.</p>}
+      {video && (
+        <>
+          <h3>Video</h3>
+          <p>
+            <AppLink href={`https://www.youtube.com/watch?v=${video.id}`}>
+              Watch “{video.title}” on YouTube
+            </AppLink>{' '}
+            <span className="muted small">
+              (or in <AppLink href={`/desktop/#video:${video.id}`}>Youtoob</AppLink>)
+            </span>
+          </p>
+        </>
+      )}
       {project.links.length > 0 && (
         <>
           <h3>Links</h3>

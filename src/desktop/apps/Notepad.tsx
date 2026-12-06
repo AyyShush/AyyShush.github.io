@@ -1,4 +1,4 @@
-import { experience, profile, projects } from '../../content';
+import { education, experience, profile, projects } from '../../content';
 
 const rule = (s: string) => `${s}\n${'='.repeat(s.length)}`;
 
@@ -19,6 +19,12 @@ export function cvText(): string {
     rule('EXPERIENCE'),
     ...experience.flatMap((e) => [
       `${e.organisation}: ${e.role}${e.period ? ` (${e.period})` : ''}`,
+      ...e.points.map((p) => `  - ${p}`),
+      '',
+    ]),
+    rule('EDUCATION'),
+    ...education.flatMap((e) => [
+      `${e.qualification}, ${e.institution} (${e.period})`,
       ...e.points.map((p) => `  - ${p}`),
       '',
     ]),

@@ -14,7 +14,9 @@ const BUDGETS = {
   'about/index.html': { js: 0, css: 8 },
   // React, the shared content model and the desktop's own apps. Internet Explorer, Messenger,
   // System Properties and My Computer load on first open (lazy chunks, not counted here).
-  'desktop/index.html': { js: 100, css: 9 },
+  // Raised from 100 to 110 KB on 6 Dec 2026 for the career content and 14 archive case studies
+  // (102.5 KB measured); the text is shared with the Web edition, which ships none of it as JS.
+  'desktop/index.html': { js: 110, css: 9 },
   // The archived OldPortfolio.exe adventure (React + content, no window manager).
   'oldportfolio/index.html': { js: 90, css: 6 },
 };

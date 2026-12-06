@@ -8,6 +8,7 @@ import {
   articles,
   categoryLabels,
   contactChannels,
+  education,
   engagementSteps,
   experience,
   type Project,
@@ -63,6 +64,7 @@ function evidenceMap(): [string, Project[]][] {
 }
 
 const featured = projects.filter((p) => p.featured);
+const edu = Object.fromEntries(education.map((e) => [e.id, e]));
 const [lead, ...rest] = featured;
 
 export function HomePage() {
@@ -93,6 +95,12 @@ export function HomePage() {
             <li key={s}>{s}</li>
           ))}
         </ul>
+        {profile.quote && (
+          <blockquote className="quote">
+            <p>“{profile.quote.text}”</p>
+            <footer className="muted small">{profile.quote.source}</footer>
+          </blockquote>
+        )}
         <div className="actions">
           <a className="button button-primary" href="#projects">
             See my work
@@ -208,6 +216,14 @@ export function HomePage() {
       <Chapter id="journey" label="History.txt" title="The journey so far">
         <ol className="journey">
           <li>
+            <h3>Learning to code</h3>
+            <p>
+              QBASIC at 12, then websites at school. A {edu.bca?.qualification} at{' '}
+              {edu.bca?.institution} ({edu.bca?.period}), including a{' '}
+              <a href={projectHref('student-portal')}>PHP and MySQL web portal</a>.
+            </p>
+          </li>
+          <li>
             <h3>Games and the old internet</h3>
             <p>
               Small Unity games and experiments, published on{' '}
@@ -228,11 +244,24 @@ export function HomePage() {
             </p>
           </li>
           <li>
-            <h3>Professional multiplayer work</h3>
+            <h3>An MA in games and playable experiences</h3>
             <p>
-              {experience[0]?.organisation}: {experience[0]?.role}.
+              {edu.ma?.qualification}, {edu.ma?.institution}. VR, AR and simulation work:{' '}
+              {projects
+                .filter((p) => p.category === 'xr')
+                .map((p) => p.title)
+                .join(', ')}
+              .
             </p>
           </li>
+          {[...experience].reverse().map((e) => (
+            <li key={e.id}>
+              <h3>
+                {e.organisation}, {e.period}
+              </h3>
+              <p>{e.role}.</p>
+            </li>
+          ))}
           <li>
             <h3>Systems I run myself</h3>
             <p>

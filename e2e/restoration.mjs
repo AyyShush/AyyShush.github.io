@@ -236,7 +236,7 @@ async function newPage(opts = {}) {
   await p.click('.sidebar-item:has-text("Projects")');
   check(
     'explorer: Projects holds one folder per category',
-    (await p.locator('.folder-view .icon[data-type="folder"]').count()) === 4,
+    (await p.locator('.folder-view .icon[data-type="folder"]').count()) === 6,
   );
   await p.click('.explorer-btn:has-text("Back")');
   check('explorer: Back', (await p.inputValue('.explorer-address')).endsWith('\\BrowserGames'));

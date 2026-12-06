@@ -1,10 +1,13 @@
+import { archive, work } from './archive';
 import { profile } from './profile';
 import type { Project, ProjectCategory } from './types';
 
 export const categoryLabels: Record<ProjectCategory, string> = {
+  work: 'Professional work',
   systems: 'Systems and infrastructure',
   bots: 'Bots and automation',
   web: 'Web',
+  xr: 'XR and simulations',
   games: 'Games',
 };
 
@@ -75,6 +78,7 @@ export const projects: Project[] = [
       },
     ],
   },
+  ...work,
   {
     slug: 'society-bots',
     title: 'Society Discord bots: Agent Smith, VERA and Family',
@@ -214,77 +218,56 @@ export const projects: Project[] = [
     slug: 'vicewave',
     title: 'ViceWave',
     pitch:
-      'A web radio project: a browser player with a shared live clock, served alongside a back end that I host and monitor.',
+      'A web radio player inspired by in-game radio: stations play as if live, show the current song and keep going from the phone lock screen.',
     category: 'web',
     status: 'active',
-    role: 'To be confirmed: hosting, monitoring and back end',
-    stack: ['TypeScript', 'Vite', 'Web Audio'],
+    role: 'Personal project: idea, design, build and hosting',
+    stack: ['TypeScript', 'JavaScript', 'Vite', 'Web Audio'],
     featured: false,
-    confirmed: false,
+    confirmed: true,
     links: [],
     icon: '/icons/radio.svg',
+    highlights: [
+      'A shared live clock: tuning in starts mid-broadcast, not from the first track.',
+      'Lock-screen controls and background playback on phones, with the station and song shown.',
+      'Missing audio is handled without breaking the rest of the player.',
+    ],
+    architecture: [
+      'Station and game pages, built with Vite',
+      'Player: shared clock, timestamped tracklist, Web Audio static',
+      'Media Session: lock-screen station and song controls',
+      'Audio hosting: supplied by the listener, never bundled',
+      'Health endpoint, checked by Observatory',
+    ],
     sections: [
       {
-        heading: 'Overview',
+        heading: 'Purpose',
         paragraphs: [
-          'The player starts every station from a shared clock, so everyone hears the same point in the broadcast, like a real radio. Station switches play static generated with the Web Audio API, and each station has its own indexable page.',
-          'The back end runs on my homelab, and Observatory checks its health endpoint. Listener analytics are not collected.',
+          'I wanted the feeling of flicking between radio stations in a game, in a browser: a station that is already playing when you arrive and the crackle between channels.',
+        ],
+      },
+      {
+        heading: 'What it does',
+        paragraphs: [
+          'Every station is scheduled from a shared clock, so everyone hears the same point in the broadcast, like a real radio. A timestamped tracklist names the current song. Switching stations plays static generated with the Web Audio API, and a radio wheel works with the keyboard or touch.',
+          'Each game and station has its own page with a title, description and tracklist, plus a sitemap. Volume is remembered, and on phones the player keeps going in the background with station and song controls on the lock screen.',
+        ],
+      },
+      {
+        heading: 'Challenges',
+        paragraphs: [
+          'Rights. The player ships no audio. Listeners use recordings from games they own or their own hosting, and a station with missing audio fails quietly instead of breaking the page.',
+        ],
+      },
+      {
+        heading: 'Current state',
+        paragraphs: [
+          'Running privately on my homelab, where Observatory checks its health endpoint. Listener analytics are not collected, and there is no affiliation with any game publisher.',
         ],
       },
     ],
   },
-  {
-    slug: 'instable',
-    title: 'Instable',
-    pitch: 'A game published on Itch.io.',
-    category: 'games',
-    status: 'archived',
-    role: 'To be confirmed',
-    stack: ['Unity'],
-    featured: false,
-    confirmed: false,
-    links: [{ label: 'Play on Itch.io', href: 'https://ayyshush.itch.io/instable' }],
-    icon: '/icons/instable.png',
-    sections: [],
-  },
-  {
-    slug: 'escape',
-    title: 'Escape',
-    pitch: 'A game published on Itch.io, with a gameplay video on YouTube.',
-    category: 'games',
-    status: 'archived',
-    role: 'To be confirmed',
-    stack: ['Unity'],
-    featured: false,
-    confirmed: false,
-    links: [
-      { label: 'Play on Itch.io', href: 'https://ayyshush.itch.io/escape' },
-      {
-        label: 'Gameplay video',
-        href: 'https://www.youtube.com/watch?v=x-tyw9oJROM',
-      },
-    ],
-    icon: '/icons/escape.png',
-    sections: [],
-  },
-  {
-    slug: 'merlin-war',
-    title: 'Merlin War',
-    pitch: 'A card game made in Unity.',
-    category: 'games',
-    status: 'archived',
-    role: 'To be confirmed',
-    stack: ['Unity', 'C#'],
-    featured: false,
-    confirmed: false,
-    links: [
-      {
-        label: 'Source on GitHub',
-        href: 'https://github.com/AyyShush/Merlin-War-Card-Game',
-      },
-    ],
-    sections: [],
-  },
+  ...archive,
 ];
 
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);

@@ -1,6 +1,6 @@
 export { articleBySlug, articles } from './blog';
 export { type ContactChannel, contactChannels } from './contact';
-export { engagementSteps, experience, profile, services } from './profile';
+export { education, engagementSteps, experience, profile, services } from './profile';
 export { categoryLabels, projectBySlug, projects } from './projects';
 export type * from './types';
 export { articleHref, projectHref } from './urls';

@@ -53,7 +53,7 @@ const folderItem = (label: string, folder: string): FsItem => ({
   folder,
 });
 
-const CATEGORIES: ProjectCategory[] = ['systems', 'bots', 'web', 'games'];
+const CATEGORIES: ProjectCategory[] = ['work', 'systems', 'bots', 'web', 'xr', 'games'];
 
 /** Shortcuts named for what they open; Itch.io links keep the game's own icon. */
 function linkItem(p: Project, l: { label: string; href: string }): FsItem {
@@ -75,6 +75,9 @@ function projectFolder(p: Project): Folder {
     items: [
       { label: 'README.txt', icon: ICONS.txt, type: 'txt', open: `readme:${p.slug}` },
       { label: 'Case study.htm', icon: ICONS.htm, type: 'htm', open: projectHref(p.slug) },
+      ...(p.video
+        ? [{ label: 'Video.url', icon: ICONS.url, type: 'url' as const, open: `video:${p.video}` }]
+        : []),
       ...p.links.map((l) => linkItem(p, l)),
     ],
   };
@@ -180,6 +183,8 @@ export function readmeText(p: Project): string {
     `Role:     ${p.role}`,
     `Stack:    ${p.stack.join(', ')}`,
   ];
+  if (p.period) lines.push(`When:     ${p.period}`);
+  if (p.context) lines.push(`Context:  ${p.context}`);
   if (!p.confirmed) lines.push('', 'Note: this wording is not yet confirmed by Aayush.');
   if (p.highlights?.length)
     lines.push('', 'Highlights', '----------', ...p.highlights.map((h) => `- ${h}`));

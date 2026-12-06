@@ -29,7 +29,7 @@ Branch: `feat/nostalgia-os-v2` (from `master` @ `08fc1d0`). Draft PR #1. Not mer
 
 - [x] Case studies for Observatory, the Society Discord bots (Agent Smith, VERA, Family Bot) and the homelab, from read-only review of the source repositories and their recorded verification notes. Logical architecture only: no hostnames, ports, paths or IDs.
 - [x] Projects can carry verified highlights and an architecture diagram.
-- [ ] ViceWave, Instable, Escape and Merlin War stay `confirmed: false` until Aayush confirms roles and wording.
+- [x] ViceWave, Instable, Escape and Merlin's War confirmed from Aayush's CV and the Escape Itch.io page (Phase 10).
 - [x] DevBlog drafts: Nostalgia OS migration, silent telemetry failure, Prometheus vs SQLite, safe bot deployments. Hidden in production, visible in preview builds. None published until reviewed.
 - [x] Work with me: services tied to project evidence, engagement steps, no rates or invented clients.
 - [x] Contact routes, CV link and availability are build-time variables (`.env.example`), unset by default and validated at build.
@@ -86,6 +86,15 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] Motion: CSS scroll-driven reveal only where supported and only without reduced motion; content never hidden without it.
 - [x] All chapters are server-rendered and work without JavaScript; no horizontal overflow at 390 px.
 - [ ] Education, dated journey, media inventory and wider archive need owner-verified facts (see the private evidence ledger and blocker list).
+
+## Phase 10: career content (6 December, second brief)
+
+- [x] Experience with dates (Gemba Nov 2022 to Jun 2025, promoted April 2024; freelance Jun 2025 to present) and education (MA Goldsmiths, Distinction; BCA IIPS) from Aayush's CV. No grades, contact details or client contracts.
+- [x] New categories: Professional work, XR and simulations. Projects can carry `period`, `context` and a `video` from the shared list; the build rejects unknown videos.
+- [x] Case studies: Scaling multiplayer VR training (CV-level detail only), ViceWave, Escape; short write-ups for Foul-Sea, Withdrawal, Driveaholic, Stranded, Somewhere Beyond the Sea, Procedural Ant Farm, Text Adventure, the student portal; listings for Oh, how do I breathe?, Instable, Moonshine Crusaders, Merlin's War, GTA San Andreas mods.
+- [x] Desktop: every project folder with a video has `Video.url`, which opens it in Youtoob; Youtoob video pages link back to the case study. Links written as `/desktop/#...` open in place on the desktop.
+- [x] Home journey, About and AayushCV.txt show education and the recommendation quote.
+- [ ] Not published: Woodland Whispers Coffeehouse, jam prototypes and other leads whose title, role or date is not confirmed.
 
 ## Acceptance run (6 December)
 

@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { findRoute } from '../../app/routes';
 import { OsMark } from '../../components/OsMark';
-import { type Video, videos, youtoobComments } from '../../content';
+import { projectHref, projects, type Video, videos, youtoobComments } from '../../content';
 import { load, save } from '../../lib/storage';
 import { browser, currentPage, type Page, pageForPath } from '../browser';
 
@@ -304,6 +304,7 @@ function VideoPage({
   const s = simulatedStats(video.id);
   const r = seeded(`${video.id}:c`);
   const comments = [...youtoobComments].sort(() => r() - 0.5).slice(0, 5);
+  const project = projects.find((p) => p.video === video.id);
   return (
     <main className="video-page">
       <section className="video-player">
@@ -326,6 +327,17 @@ function VideoPage({
         <p className="video-info">
           Uploaded by Frostymart | Views: {s.views} | Added on: {s.date}
         </p>
+        {project && (
+          <p>
+            <button
+              type="button"
+              className="linklike"
+              onClick={() => go({ kind: 'route', path: projectHref(project.slug) })}
+            >
+              Read the {project.title} case study
+            </button>
+          </p>
+        )}
         <div className="comments">
           <h3>Comments (simulated):</h3>
           {comments.map((c) => (

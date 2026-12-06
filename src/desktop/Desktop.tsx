@@ -90,7 +90,8 @@ export default function Desktop() {
     setStartOpen(false);
     setMenu(null);
     // Site paths are deep links: keep the address in step (Internet Explorer updates it too).
-    if (id.startsWith('/') && pathFromHash() !== id) window.location.hash = id;
+    if (id.startsWith('/') && !id.startsWith('/desktop/') && pathFromHash() !== id)
+      window.location.hash = id;
     return true;
   }, []);
   const close = useCallback((id: string) => dispatch({ type: 'close', id }), []);
