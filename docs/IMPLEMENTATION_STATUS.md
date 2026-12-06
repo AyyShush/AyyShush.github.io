@@ -40,7 +40,8 @@ Branch: `feat/nostalgia-os-v2` (from `master` @ `08fc1d0`). Draft PR #1. Not mer
 - [x] Client validation of the contract with tests (malformed, stale, future timestamps, unknown ids and fields, low coverage).
 - [x] Desktop polls the feed when `VITE_STATUS_URL` is set; the build adds the feed origin to the Desktop CSP. Web pages link to live status.
 - [x] Dev-only fixtures at `/__dev/status.json` and `/__dev/status-stale.json`, labelled as sample data.
-- [ ] Publisher: designed (private document), not built. Needs approval of public ids, state rules and hosting.
+- [x] Aggregate metrics (optional `metrics` in schemaVersion 1): approved ids only (`METRIC_DEFS` in `src/lib/status.ts`: servers reporting, average CPU and memory, fullest disk, containers running, bots ready). Percent 0 to 100, whole counts, below 90% coverage shown as Unknown, unapproved or per-host ids dropped, malformed rejects the feed. Task Manager's Performance tab lists them. Unit and browser tests.
+- [ ] Publisher: written and tested on synthetic data outside this repo (aggregates computed before publishing; no host names leave). Not running: needs approval of hosting and the published fields.
 
 ## Phase 5: release preparation
 

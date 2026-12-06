@@ -27,6 +27,17 @@ const snapshot = (ageMs, extra = {}) => ({
     { id: 'vicewave', state: 'unknown', availability: null },
     { id: 'secret-host', state: 'operational', availability: null },
   ],
+  metrics: [
+    {
+      id: 'infra.cpu_avg',
+      unit: 'percent',
+      value: 12.5,
+      windowSeconds: 3600,
+      coverageSeconds: 3600,
+    },
+    { id: 'apps.bots_ready', unit: 'count', value: 3, windowSeconds: 300, coverageSeconds: 100 },
+    { id: 'node.secret', unit: 'percent', value: 50, windowSeconds: 3600, coverageSeconds: 3600 },
+  ],
   ...extra,
 });
 
@@ -66,6 +77,15 @@ async function open(body, status = 200) {
   check(
     'Task Manager: no availability means Not measured',
     (await p.textContent('.task-manager .xp-tabpanel')).includes('Not measured'),
+  );
+  const perf = await p.textContent('.task-manager .xp-tabpanel');
+  check(
+    'Task Manager: approved aggregates shown, low coverage Unknown, unapproved dropped',
+    perf.includes('Average CPU use, all servers') &&
+      perf.includes('12.5%') &&
+      /Discord bots ready\s*Unknown/.test(perf) &&
+      !perf.includes('secret'),
+    perf,
   );
   check(
     'one shared request for gadget and Task Manager',

@@ -1,6 +1,7 @@
 import { AppLink } from '../../components/AppLink';
 import { projectHref } from '../../content';
 import {
+  METRIC_DEFS,
   SERVICE_LABELS,
   type ServiceState,
   STALE_AFTER_MS,
@@ -51,6 +52,52 @@ function rows(v: StatusView) {
   });
 }
 
+const span = (s: number) =>
+  s >= 86400
+    ? `${Math.round(s / 86400)} day${s < 172800 ? '' : 's'}`
+    : s >= 3600
+      ? `${Math.round(s / 3600)} h`
+      : `${Math.round(s / 60)} min`;
+
+/** Every approved aggregate, from the feed when present, otherwise Unknown. */
+function Aggregates({ view }: { view: StatusView }) {
+  const snap = view.kind === 'ok' || view.kind === 'stale' ? view.snapshot : null;
+  return (
+    <table className="xp-table">
+      <caption>Across all servers and apps (aggregates only)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Measure</th>
+          <th scope="col">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(METRIC_DEFS).map(([id, def]) => {
+          const m = snap?.metrics.find((x) => x.id === id);
+          return (
+            <tr key={id}>
+              <th scope="row">{def.label}</th>
+              <td>
+                {m && m.value !== null ? (
+                  <>
+                    {def.unit === 'percent' && (
+                      <meter min={0} max={100} value={m.value} aria-hidden="true" />
+                    )}{' '}
+                    {def.unit === 'percent' ? `${m.value.toFixed(1)}%` : m.value}{' '}
+                    <span className="muted">(measured in the last {span(m.windowSeconds)})</span>
+                  </>
+                ) : (
+                  'Unknown'
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 /**
  * Task Manager: the public status feed as a native tabbed app. Shows only approved, coarse
  * states; anything missing, stale or unreadable says so. It controls nothing.
@@ -95,37 +142,40 @@ export function TaskManager() {
           {
             label: 'Performance',
             body: (
-              <table className="xp-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Service</th>
-                    <th scope="col">Availability</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map((r) => (
-                    <tr key={r.id}>
-                      <th scope="row">{r.label}</th>
-                      <td>
-                        {r.availability ? (
-                          <>
-                            <meter
-                              min={0}
-                              max={100}
-                              value={r.availability.percent}
-                              aria-hidden="true"
-                            />{' '}
-                            {r.availability.percent.toFixed(2)}% over{' '}
-                            {Math.round(r.availability.windowSeconds / 86400)} days
-                          </>
-                        ) : (
-                          'Not measured'
-                        )}
-                      </td>
+              <div className="xp-scroll">
+                <table className="xp-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Service</th>
+                      <th scope="col">Availability</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {list.map((r) => (
+                      <tr key={r.id}>
+                        <th scope="row">{r.label}</th>
+                        <td>
+                          {r.availability ? (
+                            <>
+                              <meter
+                                min={0}
+                                max={100}
+                                value={r.availability.percent}
+                                aria-hidden="true"
+                              />{' '}
+                              {r.availability.percent.toFixed(2)}% over{' '}
+                              {Math.round(r.availability.windowSeconds / 86400)} days
+                            </>
+                          ) : (
+                            'Not measured'
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <Aggregates view={view} />
+              </div>
             ),
           },
           {
@@ -154,6 +204,10 @@ export function TaskManager() {
                     otherwise it says Not measured.
                   </li>
                   <li>Missing or old data is shown as Unknown or out of date, never as healthy.</li>
+                  <li>
+                    Performance figures are aggregates across all machines or apps, computed before
+                    publishing. No machine names, addresses or raw series leave the private network.
+                  </li>
                 </ul>
                 {!STATUS_FEED_CONFIGURED && (
                   <p className="muted">

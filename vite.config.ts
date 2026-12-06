@@ -12,6 +12,16 @@ const devStatus = (generatedAt: Date) => ({
     { id: 'society', state: 'degraded', availability: null },
     { id: 'vicewave', state: 'unknown', availability: null },
   ],
+  // Sample aggregates, labelled as dev fixtures; never part of a build.
+  metrics: [
+    {
+      id: 'infra.cpu_avg',
+      unit: 'percent',
+      value: 12.5,
+      windowSeconds: 3600,
+      coverageSeconds: 3600,
+    },
+  ],
 });
 
 /** In dev, server-render Web edition pages the same way the build prerenders them. */

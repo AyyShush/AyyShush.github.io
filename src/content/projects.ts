@@ -73,7 +73,7 @@ export const projects: Project[] = [
       {
         heading: 'Current state and next steps',
         paragraphs: [
-          'Running privately. Still to do: automated tests, scrape-age enforcement on every endpoint, incident history and deployment comparison. A small allowlisted publisher for this website\'s status gadget is designed but not built, so the gadget shows "unavailable" for now.',
+          'Running privately. Still to do: automated tests, scrape-age enforcement on every endpoint, incident history and deployment comparison. A small publisher that reduces Observatory readings to approved, cross-server aggregates for this website is written and tested on synthetic data, but not running yet, so the status gadget shows Unknown for now.',
         ],
       },
     ],

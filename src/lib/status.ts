@@ -14,9 +14,23 @@ export interface ServiceStatus {
   availability: { percent: number; windowSeconds: number } | null;
 }
 
+/** An approved aggregate across all machines or apps. Never per host, never a raw series. */
+export interface AggregateMetric {
+  id: string;
+  label: string;
+  unit: MetricUnit;
+  /** null when too little of the window was observed to say anything honest. */
+  value: number | null;
+  windowSeconds: number;
+}
+
+export type MetricUnit = 'percent' | 'count';
+
 export interface StatusSnapshot {
   generatedAt: Date;
   services: ServiceStatus[];
+  /** Optional in schemaVersion 1; older feeds simply have none. */
+  metrics: AggregateMetric[];
 }
 
 export type StatusView =
@@ -32,6 +46,20 @@ export const SERVICE_LABELS: Record<string, string> = {
   observatory: 'Observatory',
   website: 'This website',
 };
+
+/**
+ * Approved aggregate metric ids, their display names and units. The publisher may only send
+ * these; anything else is dropped. Adding an id here is the approval step.
+ */
+export const METRIC_DEFS: Record<string, { label: string; unit: MetricUnit }> = {
+  'infra.nodes_reporting': { label: 'Servers reporting', unit: 'count' },
+  'infra.cpu_avg': { label: 'Average CPU use, all servers', unit: 'percent' },
+  'infra.memory_avg': { label: 'Average memory use, all servers', unit: 'percent' },
+  'infra.disk_max': { label: 'Fullest disk', unit: 'percent' },
+  'apps.containers_running': { label: 'Containers running', unit: 'count' },
+  'apps.bots_ready': { label: 'Discord bots ready', unit: 'count' },
+};
+const MAX_METRICS = 20;
 
 const STATES: ServiceState[] = ['operational', 'degraded', 'unavailable', 'unknown'];
 export const STALE_AFTER_MS = 15 * 60_000;
@@ -64,6 +92,35 @@ function parseAvailability(v: unknown): ServiceStatus['availability'] | undefine
   return { percent, windowSeconds };
 }
 
+/** One aggregate, or undefined when it is malformed (which rejects the whole feed). */
+function parseMetric(m: unknown): AggregateMetric | null | undefined {
+  if (!isObj(m) || typeof m.id !== 'string') return undefined;
+  const def = METRIC_DEFS[m.id];
+  if (!def) return null; // not approved: ignored
+  const { value, windowSeconds, coverageSeconds } = m;
+  if (
+    m.unit !== def.unit ||
+    !Number.isInteger(windowSeconds) ||
+    (windowSeconds as number) <= 0 ||
+    typeof coverageSeconds !== 'number' ||
+    coverageSeconds < 0 ||
+    coverageSeconds > (windowSeconds as number)
+  )
+    return undefined;
+  if (value !== null) {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return undefined;
+    if (def.unit === 'percent' && value > 100) return undefined;
+    if (def.unit === 'count' && !Number.isInteger(value)) return undefined;
+  }
+  const honest = value !== null && coverageSeconds >= (windowSeconds as number) * 0.9;
+  return {
+    id: m.id,
+    ...def,
+    value: honest ? (value as number) : null,
+    windowSeconds: windowSeconds as number,
+  };
+}
+
 /** Returns a snapshot, or null if the payload must not be shown. */
 export function parseStatus(input: unknown, now: Date): StatusSnapshot | null {
   if (!isObj(input) || input.schemaVersion !== 1) return null;
@@ -83,7 +140,16 @@ export function parseStatus(input: unknown, now: Date): StatusSnapshot | null {
     if (availability === undefined) return null;
     services.push({ id: s.id, label, state: s.state as ServiceState, availability });
   }
-  return { generatedAt, services };
+  const metrics: AggregateMetric[] = [];
+  if (input.metrics !== undefined) {
+    if (!Array.isArray(input.metrics) || input.metrics.length > MAX_METRICS) return null;
+    for (const m of input.metrics) {
+      const parsed = parseMetric(m);
+      if (parsed === undefined) return null;
+      if (parsed && !metrics.some((x) => x.id === parsed.id)) metrics.push(parsed);
+    }
+  }
+  return { generatedAt, services, metrics };
 }
 
 export const isStale = (snap: StatusSnapshot, now: Date) =>

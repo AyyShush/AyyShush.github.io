@@ -122,6 +122,58 @@ describe('parseStatus', () => {
     );
     expect(snap?.services[0].availability).toBeNull();
   });
+
+  describe('aggregate metrics', () => {
+    const m = (o: object) => ({
+      id: 'infra.cpu_avg',
+      unit: 'percent',
+      value: 23.5,
+      windowSeconds: 3600,
+      coverageSeconds: 3600,
+      ...o,
+    });
+    const parse = (metrics: unknown) => parseStatus({ ...valid, metrics }, now);
+
+    it('treats a feed without metrics as having none', () => {
+      expect(parseStatus(valid, now)?.metrics).toEqual([]);
+    });
+
+    it('keeps approved aggregates with their local label', () => {
+      expect(parse([m({})])?.metrics).toEqual([
+        {
+          id: 'infra.cpu_avg',
+          label: 'Average CPU use, all servers',
+          unit: 'percent',
+          value: 23.5,
+          windowSeconds: 3600,
+        },
+      ]);
+    });
+
+    it('drops unapproved ids and duplicates, including per-host series', () => {
+      const snap = parse([m({}), m({ value: 99 }), m({ id: 'node.cpu', host: 'secret' })]);
+      expect(snap?.metrics.map((x) => x.value)).toEqual([23.5]);
+    });
+
+    it('shows low coverage and nulls as unknown, never as zero', () => {
+      expect(parse([m({ coverageSeconds: 600 })])?.metrics[0].value).toBeNull();
+      expect(parse([m({ value: null })])?.metrics[0].value).toBeNull();
+    });
+
+    it('rejects the feed on malformed aggregates', () => {
+      for (const bad of [
+        m({ value: 101 }),
+        m({ value: -1 }),
+        m({ value: Number.NaN }),
+        m({ unit: 'count' }),
+        m({ coverageSeconds: 7200 }),
+        m({ id: 'apps.bots_ready', unit: 'count', value: 2.5 }),
+      ])
+        expect(parse([bad])).toBeNull();
+      expect(parse('lots')).toBeNull();
+      expect(parse(Array.from({ length: 21 }, () => m({})))).toBeNull();
+    });
+  });
 });
 
 describe('safeHref backslash', () => {
