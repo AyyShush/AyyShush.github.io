@@ -43,6 +43,9 @@ jobs:
           VITE_STATUS_URL: ${{ vars.VITE_STATUS_URL }}
       - run: npm run size
       - run: node scripts/privacy-scan.mjs dist
+        env:
+          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
+          PRIVACY_ALLOW: ${{ vars.VITE_CONTACT_EMAIL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -5,11 +5,14 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEnv } from 'vite';
 import { fillPage } from './page.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const SITE = 'https://ayyshush.dev';
+// Same sources Vite used for the bundle (.env files and the shell), so both agree on preview mode.
+const isPreview = loadEnv('production', root, 'VITE_').VITE_PREVIEW === '1';
 
 const { articleHref, articles, routes, NOT_FOUND, render, validateContent } = await import(
   join(root, 'dist-ssr/entry-server.js')
@@ -51,7 +54,7 @@ const feedItems = articles
 const rss = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n  <title>Aayush Shukla: DevBlog</title><link>${SITE}/blog/</link><description>Development logs, deep dives and case studies.</description><language>en-gb</language>\n${feedItems.join('\n')}\n</channel></rss>\n`;
 
 await Promise.all([
-  writeFile(join(dist, 'rss.xml'), rss),
+  ...(feedItems.length ? [writeFile(join(dist, 'rss.xml'), rss)] : []),
   ...routes.map((r) => writePage(join(dist, r.path, 'index.html'), r)),
   writePage(join(dist, '404.html'), NOT_FOUND),
   writeFile(
@@ -67,7 +70,7 @@ await Promise.all([
 ]);
 
 // Preview deployments must never compete with the real site in search results.
-if (process.env.VITE_PREVIEW === '1') {
+if (isPreview) {
   await writeFile(join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n');
   await writeFile(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
   await rm(join(dist, 'CNAME'), { force: true });

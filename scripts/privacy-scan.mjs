@@ -30,15 +30,23 @@ const RULES = [
 // PRIVACY_PATTERNS environment variable (a CI secret) or a git-ignored .privacy-patterns file,
 // one regular expression per line.
 const extra = [
-  ...(process.env.PRIVACY_PATTERNS ?? '').split(/[\n,]/),
+  ...(process.env.PRIVACY_PATTERNS ?? '').split('\n'),
   ...(await readFile('.privacy-patterns', 'utf8').catch(() => '')).split('\n'),
 ]
   .map((p) => p.trim())
   .filter(Boolean);
 for (const p of extra) RULES.push(['private pattern', new RegExp(p, 'i')]);
+// Matching is global so every hit on a line is checked, not just the first.
+for (const rule of RULES)
+  rule[1] = new RegExp(rule[1].source, `${rule[1].flags.replace('g', '')}g`);
 
 // Allowed matches: placeholders in docs and the font's public licence URL.
 const ALLOW = [/noreply@anthropic\.com/, /example\.(?:com|dev)/];
+// Values Aayush approved for publication (e.g. the contact email), newline separated.
+const approved = (process.env.PRIVACY_ALLOW ?? '')
+  .split('\n')
+  .map((v) => v.trim())
+  .filter(Boolean);
 
 const files = [];
 async function walk(dir) {
@@ -55,9 +63,10 @@ for (const f of files) {
   const lines = (await readFile(f, 'utf8')).split('\n');
   lines.forEach((line, i) => {
     for (const [name, re] of RULES) {
-      const m = line.match(re);
-      if (m && !ALLOW.some((a) => a.test(m[0])))
-        problems.push(`${f}:${i + 1} ${name}: ${m[0].slice(0, 40)}`);
+      for (const [hit] of line.matchAll(re)) {
+        if (ALLOW.some((a) => a.test(hit)) || approved.includes(hit)) continue;
+        problems.push(`${f}:${i + 1} ${name}: ${hit.slice(0, 40)}`);
+      }
     }
   });
 }

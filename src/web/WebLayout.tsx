@@ -4,9 +4,11 @@ import { AppLink } from '../components/AppLink';
 import { OsMark } from '../components/OsMark';
 import { Panel } from '../components/Panel';
 import { StatusGadget } from '../components/StatusGadget';
-import { profile } from '../content';
+import { articles, profile } from '../content';
 
 const NAV = routes.filter((r) => r.nav);
+// rss.xml is only written when something is published.
+const hasFeed = articles.some((a) => a.published && !a.draft);
 
 const isCurrent = (href: string, path: string) =>
   href === '/' ? path === '/' : path.startsWith(href);
@@ -62,7 +64,12 @@ export function WebLayout({ route, children }: { route: PageRoute; children: Rea
       <footer className="web-footer taskbar-like">
         <p>
           © {profile.name}. Written and built by me. No trackers, no cookies.{' '}
-          <a href="/rss.xml">RSS</a> · <a href="/desktop/">Switch to the Desktop edition</a>
+          {hasFeed && (
+            <>
+              <a href="/rss.xml">RSS</a> ·{' '}
+            </>
+          )}
+          <a href="/desktop/">Switch to the Desktop edition</a>
         </p>
       </footer>
     </div>
