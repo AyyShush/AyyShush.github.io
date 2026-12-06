@@ -1304,6 +1304,75 @@ button:disabled {
   font-size: 1.2rem;
 }
 
+/* Task Manager and the status gadget */
+.xp-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+.xp-table th,
+.xp-table td {
+  padding: 3px 6px;
+  font-weight: normal;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+.xp-table thead th {
+  background: var(--xp);
+  border: 1px solid var(--xp-dark);
+}
+.xp-table .led {
+  margin-right: 6px;
+}
+.xp-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+}
+.xp-facts dt {
+  font-weight: bold;
+}
+.xp-facts dd {
+  margin: 0;
+}
+.xp-statusbar {
+  display: flex;
+  gap: 16px;
+  padding: 2px 4px;
+  border-top: 1px solid var(--xp-dark);
+}
+.desklet {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 220px;
+  padding: 8px 10px;
+  font:
+    12px Tahoma,
+    var(--font-ui),
+    sans-serif;
+  background: rgb(255 255 255 / 0.85);
+  border: 1px solid var(--xp-dark);
+  border-radius: 6px;
+  box-shadow: 2px 2px 6px rgb(0 0 0 / 0.35);
+}
+.desklet-title {
+  margin: 0 0 4px;
+  font-weight: bold;
+}
+.desklet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.desklet .led {
+  margin-right: 6px;
+}
+.desklet-foot {
+  margin: 6px 0 0;
+  color: #555;
+}
+
 @media (max-width: 767px) {
   .desktop ul {
     flex-flow: row wrap;

@@ -328,6 +328,19 @@ async function newPage(opts = {}) {
     'my computer: native window with places and the logical map',
     (await p.locator('.my-computer .mc-layers li').count()) >= 5,
   );
+  check(
+    'status gadget: honest when no feed is set up',
+    (await p.textContent('.desklet')).includes('Feed not set up yet') &&
+      !(await p.textContent('.desklet')).includes('Running'),
+  );
+  await p.click('.start-button');
+  await p.click('.start-menu-items button:has-text("Task Manager")');
+  await p.waitForSelector('.task-manager');
+  check(
+    'task manager: native tabs, every state Unknown',
+    (await p.locator('.task-manager [role="tab"]').count()) === 3 &&
+      (await p.locator('.task-manager td:has-text("Running")').count()) === 0,
+  );
   await p.context().close();
   const d = await newPage();
   await d.goto(`${BASE}/desktop/#/blog/`);

@@ -26,6 +26,9 @@ const Messenger = lazy(() => import('./apps/Messenger').then((m) => ({ default: 
 const SystemProperties = lazy(() =>
   import('./apps/SystemApps').then((m) => ({ default: m.SystemProperties })),
 );
+const TaskManager = lazy(() =>
+  import('./apps/TaskManager').then((m) => ({ default: m.TaskManager })),
+);
 const MyComputer = lazy(() => import('./apps/SystemApps').then((m) => ({ default: m.MyComputer })));
 
 const explorerSize = (vw: number, vh: number) => ({
@@ -79,6 +82,12 @@ const APPS: Record<string, AppDef> = {
     icon: '/icons/computer.svg',
     render: () => <MyComputer />,
     size: (vw, vh) => ({ w: Math.max(640, vw * 0.5), h: Math.max(480, vh * 0.7) }),
+  },
+  taskmgr: {
+    title: 'Task Manager',
+    icon: '/icons/computer.svg',
+    render: () => <TaskManager />,
+    size: () => ({ w: 460, h: 440 }),
   },
   cv: {
     title: 'AayushCV.txt - Notepad',

@@ -25,6 +25,7 @@ import {
   START_ITEMS,
   windowIdForPath,
 } from './apps';
+import { StatusDesklet } from './apps/TaskManager';
 import { browser } from './browser';
 import { iconHandlers } from './iconHandlers';
 import { BOOT_STYLES, type BootStyle, PrefsContext, THEME_IDS, type ThemeId } from './prefs';
@@ -291,6 +292,8 @@ export default function Desktop() {
             </ul>
           </nav>
 
+          {!mobile && <StatusDesklet />}
+
           {menu && <ContextMenu at={menu} open={open} onClose={() => setMenu(null)} />}
 
           {state.windows.map((w) => (
@@ -330,6 +333,11 @@ export default function Desktop() {
                         </button>
                       </li>
                     ))}
+                    <li>
+                      <button type="button" onClick={() => open('taskmgr')}>
+                        <img src="/icons/computer.svg" alt="" /> Task Manager
+                      </button>
+                    </li>
                     <li className="start-menu-restart">
                       <button type="button" onClick={prefs.restart}>
                         <img src="/icons/start-logo.png" alt="" /> Restart

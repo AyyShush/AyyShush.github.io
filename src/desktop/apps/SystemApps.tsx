@@ -148,6 +148,7 @@ export function MyComputer() {
     { label: 'My Documents', icon: '/icons/xp-folder.png', target: 'docs' },
     { label: 'Projects', icon: '/icons/xp-folder.png', target: '/projects/' },
     { label: 'Control Panel', icon: '/icons/control.svg', target: 'control' },
+    { label: 'Task Manager', icon: '/icons/computer.svg', target: 'taskmgr' },
   ];
   return (
     <div className="explorer my-computer">
