@@ -73,7 +73,6 @@ function projectFolder(p: Project): Folder {
     parent: `category:${p.category}`,
     path: `${DOCS}\\Projects\\${categoryLabels[p.category]}\\${p.title}`,
     items: [
-      { label: 'README.txt', icon: ICONS.txt, type: 'txt', open: `readme:${p.slug}` },
       { label: 'Case study.htm', icon: ICONS.htm, type: 'htm', open: projectHref(p.slug) },
       ...(p.video
         ? [{ label: 'Video.url', icon: ICONS.url, type: 'url' as const, open: `video:${p.video}` }]
@@ -115,9 +114,8 @@ const ALL: Folder[] = [
         href: 'https://ayyshush.itch.io/escape',
       },
       { label: 'Itch.io', icon: '/icons/itch.png', type: 'url', href: 'https://ayyshush.itch.io/' },
-      ...projects
-        .filter((p) => p.category === 'games' && !['instable', 'escape'].includes(p.slug))
-        .map((p) => folderItem(p.title, `project:${p.slug}`)),
+      // Every other game lives once, under My Documents\Projects\Games.
+      folderItem('More games', 'category:games'),
     ],
   },
   {
@@ -125,11 +123,7 @@ const ALL: Folder[] = [
     parent: 'desktop',
     name: 'My Documents',
     path: DOCS,
-    items: [
-      folderItem('Projects', 'Projects'),
-      folderItem('DevBlog', 'DevBlog'),
-      { label: 'AayushCV.txt', icon: ICONS.txt, type: 'txt', open: 'cv' },
-    ],
+    items: [folderItem('Projects', 'Projects'), folderItem('DevBlog', 'DevBlog')],
   },
   {
     id: 'Projects',
@@ -169,27 +163,3 @@ export const FOLDERS: Record<string, Folder> = Object.fromEntries(ALL.map((f) =>
 
 /** The folder above a folder, for the Up button. */
 export const parentOf = (id: string): string | null => FOLDERS[id]?.parent ?? null;
-
-/** README.txt for a project, from the shared content model. */
-export function readmeText(p: Project): string {
-  const lines = [
-    p.title,
-    '='.repeat(p.title.length),
-    '',
-    p.pitch,
-    '',
-    `Category: ${categoryLabels[p.category]}`,
-    `Status:   ${p.status.replace('-', ' ')}`,
-    `Role:     ${p.role}`,
-    `Stack:    ${p.stack.join(', ')}`,
-  ];
-  if (p.period) lines.push(`When:     ${p.period}`);
-  if (p.context) lines.push(`Context:  ${p.context}`);
-  if (!p.confirmed) lines.push('', 'Note: this wording is not yet confirmed by Aayush.');
-  if (p.highlights?.length)
-    lines.push('', 'Highlights', '----------', ...p.highlights.map((h) => `- ${h}`));
-  if (p.links.length)
-    lines.push('', 'Links', '-----', ...p.links.map((l) => `${l.label}: ${l.href}`));
-  lines.push('', `Full case study: ${projectHref(p.slug)}`);
-  return lines.join('\n');
-}

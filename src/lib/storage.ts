@@ -28,3 +28,14 @@ export function save(key: string, value: string, session = false) {
     // Storage blocked or full: the preference just isn't remembered.
   }
 }
+
+/** A saved list of allowed values (comma-separated), or the fallback when nothing is saved. */
+export function loadList<T extends string>(key: string, allowed: readonly T[], fallback: T[]): T[] {
+  try {
+    const v = store(false)?.getItem(key);
+    if (v === null || v === undefined) return fallback;
+    return v.split(',').filter((x): x is T => allowed.includes(x as T));
+  } catch {
+    return fallback;
+  }
+}

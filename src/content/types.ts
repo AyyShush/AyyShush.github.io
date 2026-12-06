@@ -45,6 +45,8 @@ export type ProjectCategory = 'work' | 'systems' | 'bots' | 'web' | 'xr' | 'game
 export interface ProjectSection {
   heading: string;
   paragraphs: string[];
+  /** A DevBlog article that covers this section in depth (its slug). */
+  article?: string;
 }
 
 export interface Project {
@@ -80,7 +82,8 @@ export interface Service {
   evidence: string[]; // project slugs
 }
 
-export type ArticleType = 'case-study' | 'deep-dive' | 'devlog' | 'til';
+/** Case studies live on project pages; the DevBlog holds articles, devlogs and short notes. */
+export type ArticleType = 'deep-dive' | 'devlog' | 'til';
 
 export interface ArticleMeta {
   title: string;

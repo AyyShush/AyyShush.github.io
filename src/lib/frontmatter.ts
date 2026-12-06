@@ -1,7 +1,7 @@
 import type { Article, ArticleType } from '../content/types';
 import { SLUG } from '../content/urls';
 
-const TYPES: ArticleType[] = ['case-study', 'deep-dive', 'devlog', 'til'];
+const TYPES: ArticleType[] = ['deep-dive', 'devlog', 'til'];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 type Raw = Record<string, string | string[] | boolean>;

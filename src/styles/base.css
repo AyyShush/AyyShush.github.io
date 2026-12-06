@@ -209,6 +209,19 @@ blockquote {
 .status-stale {
   color: var(--bad);
 }
+.telemetry-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 6px 16px;
+  margin: 0 0 6px;
+}
+.telemetry-groups dt {
+  font-weight: bold;
+}
+.telemetry-groups dd {
+  margin: 0;
+  font-size: 0.9em;
+}
 
 /* Shared content views */
 .prose > :first-child {

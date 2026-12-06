@@ -1,13 +1,12 @@
 import { lazy, type ReactNode } from 'react';
 import { findRoute, NOT_FOUND } from '../app/routes';
-import { profile, projectBySlug, videos } from '../content';
+import { profile, videos } from '../content';
 import { FileExplorer } from './apps/FileExplorer';
 import { MessageBox } from './apps/MessageBox';
 import { cvText, Notepad } from './apps/Notepad';
 import { Themes } from './apps/Themes';
 import { type Page, pageForPath } from './browser';
 import { ControlPanel } from './ControlPanel';
-import { readmeText } from './fs';
 import type { WinSpec } from './windows';
 
 export interface AppDef {
@@ -209,8 +208,6 @@ export function routeTarget(href: string): Target | null {
       : null;
   const appId = ALIASES[id] ?? id;
   if (APPS[appId]) return { window: appId };
-  const readme = /^readme:(.+)$/.exec(id);
-  if (readme) return projectBySlug(readme[1]) ? { window: id } : null;
   const route = findRoute(id);
   if (route === NOT_FOUND || route.path === '/') return null;
   if (APPS[route.path]) return { window: route.path };
@@ -225,15 +222,5 @@ export function windowIdForPath(path: string): string | null {
 
 export function resolveWindow(id: string): (WinSpec & AppDef) | null {
   const app = APPS[id];
-  if (app) return { id, ...app };
-  const readme = /^readme:(.+)$/.exec(id);
-  const p = readme && projectBySlug(readme[1]);
-  if (!p) return null;
-  return {
-    id,
-    title: 'README.txt - Notepad',
-    icon: '/icons/txt.png',
-    render: () => <Notepad name={`${p.title} README.txt`} text={readmeText(p)} />,
-    size: () => ({ w: 560, h: 460 }),
-  };
+  return app ? { id, ...app } : null;
 }

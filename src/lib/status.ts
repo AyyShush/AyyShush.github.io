@@ -19,12 +19,24 @@ export interface AggregateMetric {
   id: string;
   label: string;
   unit: MetricUnit;
+  group: MetricGroup;
+  /** When the figure applies, for example "today (London time)". */
+  period: string;
   /** null when too little of the window was observed to say anything honest. */
   value: number | null;
   windowSeconds: number;
 }
 
-export type MetricUnit = 'percent' | 'count';
+export type MetricUnit = 'percent' | 'count' | 'hours' | 'ms';
+export type MetricGroup = 'infrastructure' | 'applications' | 'minecraft' | 'discord' | 'ai';
+
+export const METRIC_GROUPS: Record<MetricGroup, string> = {
+  infrastructure: 'Infrastructure',
+  applications: 'Applications',
+  minecraft: 'Minecraft',
+  discord: 'Discord',
+  ai: 'AI',
+};
 
 export interface StatusSnapshot {
   generatedAt: Date;
@@ -51,15 +63,100 @@ export const SERVICE_LABELS: Record<string, string> = {
  * Approved aggregate metric ids, their display names and units. The publisher may only send
  * these; anything else is dropped. Adding an id here is the approval step.
  */
-export const METRIC_DEFS: Record<string, { label: string; unit: MetricUnit }> = {
-  'infra.nodes_reporting': { label: 'Servers reporting', unit: 'count' },
-  'infra.cpu_avg': { label: 'Average CPU use, all servers', unit: 'percent' },
-  'infra.memory_avg': { label: 'Average memory use, all servers', unit: 'percent' },
-  'infra.disk_max': { label: 'Fullest disk', unit: 'percent' },
-  'apps.containers_running': { label: 'Containers running', unit: 'count' },
-  'apps.bots_ready': { label: 'Discord bots ready', unit: 'count' },
+type MetricDef = Pick<AggregateMetric, 'label' | 'unit' | 'group' | 'period'>;
+const NOW = 'now';
+const TODAY = 'today (London time)';
+export const METRIC_DEFS: Record<string, MetricDef> = {
+  'infra.nodes_reporting': {
+    label: 'Servers reporting',
+    unit: 'count',
+    group: 'infrastructure',
+    period: NOW,
+  },
+  'infra.cpu_avg': {
+    label: 'Average CPU use',
+    unit: 'percent',
+    group: 'infrastructure',
+    period: NOW,
+  },
+  'infra.memory_avg': {
+    label: 'Average memory use',
+    unit: 'percent',
+    group: 'infrastructure',
+    period: NOW,
+  },
+  'infra.disk_max': {
+    label: 'Fullest disk',
+    unit: 'percent',
+    group: 'infrastructure',
+    period: NOW,
+  },
+  'infra.alerts_firing': {
+    label: 'Alerts firing',
+    unit: 'count',
+    group: 'infrastructure',
+    period: NOW,
+  },
+  'apps.containers_running': {
+    label: 'Containers running',
+    unit: 'count',
+    group: 'applications',
+    period: NOW,
+  },
+  'apps.bots_ready': {
+    label: 'Discord bots ready',
+    unit: 'count',
+    group: 'applications',
+    period: NOW,
+  },
+  'apps.gateway_latency': {
+    label: 'Average Discord gateway latency',
+    unit: 'ms',
+    group: 'applications',
+    period: NOW,
+  },
+  'minecraft.servers_running': {
+    label: 'Minecraft servers running',
+    unit: 'count',
+    group: 'minecraft',
+    period: NOW,
+  },
+  'discord.members': { label: 'Community members', unit: 'count', group: 'discord', period: NOW },
+  'discord.messages_today': {
+    label: 'Messages from members',
+    unit: 'count',
+    group: 'discord',
+    period: TODAY,
+  },
+  'discord.active_today': {
+    label: 'Members active in chat or voice',
+    unit: 'count',
+    group: 'discord',
+    period: TODAY,
+  },
+  'discord.voice_hours_today': {
+    label: 'Time spent in voice',
+    unit: 'hours',
+    group: 'discord',
+    period: TODAY,
+  },
+  'discord.joins_today': { label: 'New members', unit: 'count', group: 'discord', period: TODAY },
+  'ai.backend_available': {
+    label: 'Language model reachable',
+    unit: 'count',
+    group: 'ai',
+    period: 'last request',
+  },
+  'ai.queue_depth': {
+    label: 'Replies waiting to be generated',
+    unit: 'count',
+    group: 'ai',
+    period: NOW,
+  },
+  'ai.workers_running': { label: 'AI workers running', unit: 'count', group: 'ai', period: NOW },
 };
-const MAX_METRICS = 20;
+const MAX_METRICS = 40;
+const MAX_MS = 600_000;
 
 const STATES: ServiceState[] = ['operational', 'degraded', 'unavailable', 'unknown'];
 export const STALE_AFTER_MS = 15 * 60_000;
@@ -111,6 +208,7 @@ function parseMetric(m: unknown): AggregateMetric | null | undefined {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return undefined;
     if (def.unit === 'percent' && value > 100) return undefined;
     if (def.unit === 'count' && !Number.isInteger(value)) return undefined;
+    if (def.unit === 'ms' && value > MAX_MS) return undefined;
   }
   const honest = value !== null && coverageSeconds >= (windowSeconds as number) * 0.9;
   return {

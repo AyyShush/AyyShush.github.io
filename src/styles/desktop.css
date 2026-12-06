@@ -1341,12 +1341,20 @@ button:disabled {
   padding: 2px 4px;
   border-top: 1px solid var(--xp-dark);
 }
-.desklet {
+/* Gadgets stack down the right of the desktop; title bars follow the current theme's accent. */
+.desklets {
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 220px;
-  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 230px;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+}
+.desklet {
+  padding: 0 10px 8px;
   font:
     12px Tahoma,
     var(--font-ui),
@@ -1357,8 +1365,16 @@ button:disabled {
   box-shadow: 2px 2px 6px rgb(0 0 0 / 0.35);
 }
 .desklet-title {
-  margin: 0 0 4px;
+  margin: 0 -10px 6px;
+  padding: 3px 10px;
   font-weight: bold;
+  background: var(--accent);
+  border-bottom: 1px solid var(--xp-dark);
+  border-radius: 5px 5px 0 0;
+}
+.control-panel label.block {
+  display: block;
+  margin: 2px 0;
 }
 .desklet ul {
   margin: 0;

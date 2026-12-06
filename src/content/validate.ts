@@ -25,6 +25,9 @@ export function validateContent(): string[] {
     if (!SLUG.test(p.slug)) errors.push(`Invalid project slug "${p.slug}"`);
     if (!p.title.trim() || !p.pitch.trim())
       errors.push(`Project "${p.slug}" needs a title and pitch`);
+    for (const s of p.sections)
+      if (s.article && !articles.some((a) => a.slug === s.article))
+        errors.push(`Project "${p.slug}" cites unknown article "${s.article}"`);
     if (p.video && !videos.some((v) => v.id === p.video))
       errors.push(`Project "${p.slug}" cites unknown video "${p.video}"`);
     for (const l of p.links) {

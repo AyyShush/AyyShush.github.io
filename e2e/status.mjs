@@ -73,19 +73,38 @@ async function open(body, status = 200) {
     'Task Manager: same data, live feed, availability not measured',
     tm.includes('Feed: Live') && tm.includes('Degraded'),
   );
-  await p.click('.task-manager [role="tab"]:has-text("Performance")');
   check(
     'Task Manager: no availability means Not measured',
     (await p.textContent('.task-manager .xp-tabpanel')).includes('Not measured'),
   );
-  const perf = await p.textContent('.task-manager .xp-tabpanel');
+  const apps = await p.textContent('.task-manager .xp-tabpanel');
   check(
-    'Task Manager: approved aggregates shown, low coverage Unknown, unapproved dropped',
-    perf.includes('Average CPU use, all servers') &&
-      perf.includes('12.5%') &&
-      /Discord bots ready\s*Unknown/.test(perf) &&
-      !perf.includes('secret'),
-    perf,
+    'Applications tab: low coverage is Unknown, unapproved ids dropped',
+    /Discord bots ready\s*Unknown/.test(apps) && !apps.includes('secret'),
+    apps,
+  );
+  await p.click('.task-manager [role="tab"]:has-text("Infrastructure")');
+  const infra = await p.textContent('.task-manager .xp-tabpanel');
+  check(
+    'Infrastructure tab: approved aggregate shown',
+    infra.includes('Average CPU use') && infra.includes('12.5%'),
+    infra,
+  );
+  await p.click('.task-manager [role="tab"]:has-text("Minecraft")');
+  check(
+    'Minecraft tab: unmeasured player counts are explained, not shown',
+    (await p.textContent('.task-manager .xp-tabpanel')).includes('Player counts are not collected'),
+  );
+  // Control Panel switches more gadgets on; they share the one feed request.
+  await p.locator('.start-button').click();
+  await p.click('.start-menu-items button:has-text("Control Panel")');
+  await p.click('.control-panel [role="tab"]:has-text("Gadgets")');
+  await p.locator('.control-panel label', { hasText: 'Infrastructure' }).click();
+  await p.locator('.control-panel label', { hasText: 'Discord community' }).click();
+  check(
+    'gadgets: three switched on, themed, from the same data',
+    (await p.locator('.desklet').count()) === 3 &&
+      (await p.textContent('.desklets')).includes('12.5%'),
   );
   check(
     'one shared request for gadget and Task Manager',

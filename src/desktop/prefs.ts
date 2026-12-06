@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { BootStyle } from '../boot/machine';
 import type { Sound } from '../boot/sound';
+import type { GadgetId } from './Gadgets';
 
 /** The seven themes of the original Themes window, in its order. Ids are the original CSS classes. */
 export const THEMES = [
@@ -23,6 +24,9 @@ export interface Prefs {
   sound: Sound;
   setTheme: (t: ThemeId) => void;
   setBoot: (b: BootStyle) => void;
+  /** Desktop gadgets switched on, in display order. */
+  gadgets: GadgetId[];
+  setGadgets: (ids: GadgetId[]) => void;
   /** Return to the shared BIOS boot menu with a fresh, empty desktop. */
   restart: () => void;
   open: (id: string) => void;

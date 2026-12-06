@@ -6,7 +6,7 @@ description: How my bots go from pull request to production, with tests on hoste
 published: 2026-12-06
 tags: [ci-cd, github-actions, docker]
 projectIds: [society-bots, homelab]
-type: case-study
+type: deep-dive
 draft: false
 ---
 

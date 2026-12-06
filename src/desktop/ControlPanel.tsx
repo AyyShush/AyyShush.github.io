@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { Tabs } from './apps/Tabs';
+import { GADGETS } from './Gadgets';
 import { BOOT_STYLES, type BootStyle, THEMES, usePrefs } from './prefs';
 
 const BOOT_LABELS: Record<BootStyle, string> = {
@@ -7,7 +8,7 @@ const BOOT_LABELS: Record<BootStyle, string> = {
   quick: 'Quick: a short summary and the loading screen, about 2 seconds',
 };
 
-/** Control Panel: grouped native settings for display, startup and sound. */
+/** Control Panel: grouped native settings for display, gadgets, startup and sound. */
 export function ControlPanel() {
   const prefs = usePrefs();
   const { sound } = prefs;
@@ -30,6 +31,34 @@ export function ControlPanel() {
                 <button type="button" className="xp-button" onClick={() => prefs.open('themes')}>
                   Open Themes
                 </button>
+              </fieldset>
+            ),
+          },
+          {
+            label: 'Gadgets',
+            body: (
+              <fieldset className="xp-group">
+                <legend>Desktop gadgets</legend>
+                {GADGETS.map((g) => (
+                  <label key={g.id} className="block">
+                    <input
+                      type="checkbox"
+                      checked={prefs.gadgets.includes(g.id)}
+                      onChange={(e) =>
+                        prefs.setGadgets(
+                          GADGETS.map((x) => x.id).filter((id) =>
+                            id === g.id ? e.target.checked : prefs.gadgets.includes(id),
+                          ),
+                        )
+                      }
+                    />{' '}
+                    {g.title}
+                  </label>
+                ))}
+                <p className="small">
+                  Gadgets show the public telemetry feed in the current theme. They are hidden on
+                  small screens; Task Manager has the full figures.
+                </p>
               </fieldset>
             ),
           },

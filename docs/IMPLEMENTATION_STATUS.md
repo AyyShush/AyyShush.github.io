@@ -103,6 +103,17 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] From Aayush's pasted Itch.io and YouTube descriptions: Woodland Whispers Coffeehouse (with team credits) and S.U.C.K. added; Instable, Escape, Oh, how do I breathe?, Somewhere Beyond the Sea, Procedural Ant Farm, Moonshine Crusaders and Driveaholic expanded. Real names of friends in the Escape description are left out.
 - [ ] Not published: The Choice and other leads whose title, role or date is not confirmed.
 
+## Phase 11: coherence, content and telemetry (6 December, third brief)
+
+- [x] Telemetry inventory (private): Observatory hosts, containers, AMP game servers, ViceWave health, alerts; Society bot readiness, gateway latency, community daily totals (from Smith only); Smith AI backend, queue and workers. Minecraft player counts and 24-hour AI request totals are not available, and are said so rather than shown.
+- [x] Contract: 17 approved aggregates in five groups (infrastructure, applications, Minecraft, Discord, AI), units percent, count, hours and ms, each with its period. Unknown below 90% coverage.
+- [x] Task Manager: Applications, Infrastructure, Minecraft, Discord, AI and About the data tabs. Five desktop gadgets (status on by default), switched in Control Panel > Gadgets, title bars in the theme accent.
+- [x] Home page: live telemetry panel hydrated by the root script (72.3 KB of 75). `/infrastructure/` lists what is published, with no JavaScript.
+- [x] One case study per project: README.txt copies, the duplicate game folders in Browser Games and the second AayushCV.txt are gone; sections link to the DevBlog article that covers them in depth, which is then not listed twice.
+- [x] DevBlog holds technical articles, devlogs and notes only (case studies live with projects). Videos page separates demonstrations from other videos; no vlogs yet.
+- [x] Claims re-checked: bot test counts updated from the repository (1,500+ tests, 196 files), Nostalgia OS case study rewritten to match the current build, an unsupported causal claim removed from the Gemba study.
+- [ ] Publisher: R2 upload added and tested (AWS SigV4 example), deployment guide written privately. Not running until Aayush approves.
+
 ## Acceptance run (6 December)
 
 - `npm ci`, `npm audit --omit=dev --audit-level=high` (0 vulnerabilities), `npm test`, `npm run build`, `npm run size`, privacy scan: all exit 0.

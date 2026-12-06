@@ -15,7 +15,7 @@ import { consumeHandoff, type DesktopEntry, desktopEntry } from '../boot/handoff
 import { Sound } from '../boot/sound';
 import { useMedia } from '../boot/useMedia';
 import { NavigateContext } from '../components/AppLink';
-import { load, save } from '../lib/storage';
+import { load, loadList, save } from '../lib/storage';
 import {
   EXTRA_ICONS,
   type Launcher,
@@ -25,8 +25,8 @@ import {
   START_ITEMS,
   windowIdForPath,
 } from './apps';
-import { StatusDesklet } from './apps/TaskManager';
 import { browser } from './browser';
+import { GADGET_IDS, type GadgetId, Gadgets } from './Gadgets';
 import { iconHandlers } from './iconHandlers';
 import { BOOT_STYLES, type BootStyle, PrefsContext, THEME_IDS, type ThemeId } from './prefs';
 import { Window } from './Window';
@@ -65,6 +65,10 @@ export default function Desktop() {
     () => load('nos.boot', BOOT_STYLES, '' as BootStyle) || null,
   );
   const boot = savedBoot ?? 'classic';
+  // Desktop gadgets switched on in Control Panel; the status gadget is on until turned off.
+  const [gadgets, setGadgetsState] = useState<GadgetId[]>(() =>
+    loadList('nos.gadgets', GADGET_IDS, ['status']),
+  );
   // The BIOS shows on every plain visit; deep links, ?boot=skip and a root hand-off go straight
   // to the desktop. `run` starts an explicitly chosen mode (the root page's no-JS links).
   const [stage, setStage] = useState<{ autostart?: BootStyle; id: number } | null>(() =>
@@ -197,6 +201,11 @@ export default function Desktop() {
         setSavedBoot(b);
         save('nos.boot', b);
       },
+      gadgets,
+      setGadgets: (ids: GadgetId[]) => {
+        setGadgetsState(ids);
+        save('nos.gadgets', ids.join(','));
+      },
       restart: () => {
         sound.stop();
         dispatch({ type: 'reset' });
@@ -208,7 +217,7 @@ export default function Desktop() {
         setStage((s) => ({ id: (s?.id ?? 0) + 1 }));
       },
     }),
-    [theme, boot, sound, open, close],
+    [theme, boot, gadgets, sound, open, close],
   );
 
   const navigate = useCallback((href: string) => open(href), [open]);
@@ -293,7 +302,7 @@ export default function Desktop() {
             </ul>
           </nav>
 
-          {!mobile && <StatusDesklet />}
+          {!mobile && <Gadgets ids={gadgets} />}
 
           {menu && <ContextMenu at={menu} open={open} onClose={() => setMenu(null)} />}
 

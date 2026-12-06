@@ -272,9 +272,9 @@ async function newPage(opts = {}) {
   await win.locator('.folder-view .icon', { hasText: 'Systems' }).dblclick();
   await win.locator('.folder-view .icon', { hasText: 'Observatory' }).dblclick();
   check(
-    'projects: a project folder holds README.txt and Case study.htm',
-    (await win.locator('.folder-view .icon-text').allTextContents()).slice(0, 2).join() ===
-      'README.txt,Case study.htm',
+    'projects: a project folder leads with its one case study, no README copy',
+    (await win.locator('.folder-view .icon-text').allTextContents())[0] === 'Case study.htm' &&
+      (await win.locator('.folder-view .icon', { hasText: 'README' }).count()) === 0,
   );
   await win.locator('.explorer-btn:has-text("Up")').click();
   check(
@@ -282,13 +282,6 @@ async function newPage(opts = {}) {
     (await win.locator('.explorer-address').inputValue()).endsWith('\\Systems and infrastructure'),
   );
   await win.locator('.folder-view .icon', { hasText: 'Observatory' }).dblclick();
-  await win.locator('.folder-view .icon', { hasText: 'README.txt' }).focus();
-  await p.keyboard.press('Enter');
-  check(
-    'readme: opens in Notepad',
-    (await p.inputValue('.os-window.active .notepad-text')).startsWith('Observatory'),
-  );
-  await p.click('.os-window.active .close-btn');
   await win.locator('.folder-view .icon', { hasText: 'Case study.htm' }).focus();
   await p.keyboard.press('Enter');
   await p.waitForSelector('.ie-site h1');
@@ -338,7 +331,7 @@ async function newPage(opts = {}) {
   await p.waitForSelector('.task-manager');
   check(
     'task manager: native tabs, every state Unknown',
-    (await p.locator('.task-manager [role="tab"]').count()) === 3 &&
+    (await p.locator('.task-manager [role="tab"]').count()) === 6 &&
       (await p.locator('.task-manager td:has-text("Running")').count()) === 0,
   );
   await p.context().close();

@@ -11,7 +11,7 @@ import {
 } from './apps';
 import { parseAddress, simulatedStats } from './apps/InternetExplorer';
 import { cvText } from './apps/Notepad';
-import { FOLDERS, parentOf, readmeText } from './fs';
+import { FOLDERS, parentOf } from './fs';
 import { THEMES } from './prefs';
 
 describe('original desktop', () => {
@@ -103,14 +103,20 @@ describe('native apps for site routes (no generic route windows)', () => {
       expect(resolveWindow(routeTarget(r.path)?.window ?? ''), r.path).toBeTruthy();
   });
 
-  it('has one folder per project with a README and a case study, under its category', () => {
+  it('has one folder per project, led by its single case study, under its category', () => {
     for (const p of projects) {
       const f = FOLDERS[`project:${p.slug}`];
-      expect(f.items.map((i) => i.label).slice(0, 2)).toEqual(['README.txt', 'Case study.htm']);
+      expect(f.items[0].label).toBe('Case study.htm');
+      expect(f.items.filter((i) => i.label === 'Case study.htm')).toHaveLength(1);
       expect(parentOf(f.id)).toBe(`category:${p.category}`);
-      expect(resolveWindow(`readme:${p.slug}`)).toBeTruthy();
-      expect(readmeText(p)).toContain(p.pitch);
     }
+    // Each project folder appears once in the tree.
+    const refs = Object.values(FOLDERS).flatMap((f) => f.items.map((i) => i.folder));
+    for (const p of projects)
+      expect(
+        refs.filter((r) => r === `project:${p.slug}`),
+        p.slug,
+      ).toHaveLength(1);
     expect(parentOf('category:games')).toBe('Projects');
   });
 

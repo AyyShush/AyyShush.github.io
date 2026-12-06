@@ -142,8 +142,10 @@ describe('parseStatus', () => {
       expect(parse([m({})])?.metrics).toEqual([
         {
           id: 'infra.cpu_avg',
-          label: 'Average CPU use, all servers',
+          label: 'Average CPU use',
           unit: 'percent',
+          group: 'infrastructure',
+          period: 'now',
           value: 23.5,
           windowSeconds: 3600,
         },
@@ -168,10 +170,11 @@ describe('parseStatus', () => {
         m({ unit: 'count' }),
         m({ coverageSeconds: 7200 }),
         m({ id: 'apps.bots_ready', unit: 'count', value: 2.5 }),
+        m({ id: 'apps.gateway_latency', unit: 'ms', value: 700_000 }),
       ])
         expect(parse([bad])).toBeNull();
       expect(parse('lots')).toBeNull();
-      expect(parse(Array.from({ length: 21 }, () => m({})))).toBeNull();
+      expect(parse(Array.from({ length: 41 }, () => m({})))).toBeNull();
     });
   });
 });

@@ -67,7 +67,11 @@ export function ProjectListView() {
 }
 
 export function ProjectView({ project }: { project: Project }) {
-  const related = articles.filter((a) => a.projectIds.includes(project.slug));
+  // Articles linked from a section are not listed again under Related writing.
+  const inline = new Set(project.sections.map((s) => s.article));
+  const related = articles.filter(
+    (a) => a.projectIds.includes(project.slug) && !inline.has(a.slug),
+  );
   const video = videos.find((v) => v.id === project.video);
   return (
     <article className="prose">
@@ -112,14 +116,22 @@ export function ProjectView({ project }: { project: Project }) {
           />
         </section>
       )}
-      {project.sections.map((s) => (
-        <section key={s.heading}>
-          <h3>{s.heading}</h3>
-          {s.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </section>
-      ))}
+      {project.sections.map((s) => {
+        const a = s.article ? articles.find((x) => x.slug === s.article) : undefined;
+        return (
+          <section key={s.heading}>
+            <h3>{s.heading}</h3>
+            {s.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            {a && (
+              <p className="small">
+                In depth: <AppLink href={articleHref(a.slug)}>{a.title}</AppLink>
+              </p>
+            )}
+          </section>
+        );
+      })}
       {!project.sections.length && <p className="muted">A full write-up is coming.</p>}
       {video && (
         <>

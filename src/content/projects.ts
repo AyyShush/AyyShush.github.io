@@ -62,6 +62,7 @@ export const projects: Project[] = [
           'The right store for each job. Prometheus holds time series and alert rules; SQLite with EF Core holds application state. Duplicating raw metrics into SQLite would add cost without adding answers.',
           'Least privilege. The API never gets Docker socket access. Collectors that need it run separately as reviewed local jobs, and a failed collector reports failure rather than pretending a container stopped.',
         ],
+        article: 'prometheus-vs-sqlite',
       },
       {
         heading: 'Challenges',
@@ -93,7 +94,7 @@ export const projects: Project[] = [
     links: [],
     icon: '/icons/messenger.svg',
     highlights: [
-      'More than 1,100 automated test functions across 128 test files, run on every pull request.',
+      'More than 1,500 automated test functions across 196 test files (December 2026), run on every pull request.',
       'Pull requests are tested on GitHub-hosted runners; only merged code reaches the self-hosted deploy runner.',
       'Automatic rollback on strong failure signals, with a database backup before every deployment.',
     ],
@@ -124,16 +125,16 @@ export const projects: Project[] = [
       {
         heading: 'Deployment pipeline',
         paragraphs: [
-          'Feature branches merge into a test branch, which is the live candidate. Pull requests run static checks and the full test suite on GitHub-hosted runners, so unreviewed code never executes on my own machine.',
-          'After a merge, a self-hosted runner builds an immutable release directory from the exact commit, backs up the SQLite database, and starts the new containers. Each bot announces readiness only after its setup is complete and it is connected to Discord.',
-          'Rollback triggers on strong technical failures: process exit, repeated restarts, readiness timeout, critical startup errors, or several serious runtime errors in the observation window. One stray error line is not enough. Rollback never restores an old database automatically.',
+          'Pull requests are tested on GitHub-hosted runners, so unreviewed code never runs on my own machine. After a merge, a self-hosted runner builds an immutable release from the exact commit, backs up the database and starts the new containers; strong failure signals roll the code back, never the database.',
         ],
+        article: 'safe-bot-deployments',
       },
       {
         heading: 'A debugging story',
         paragraphs: [
-          'Telemetry once went quiet across all three bots at the same time. The cause was an instance metric named start, which shadowed a method of the same name. The metrics server had already started before the error, so every process looked alive while the optional collectors were silently skipped. The fix renamed the metric and added a startup regression test, and I confirmed the AI and community metrics were flowing again after deployment.',
+          'Telemetry once went quiet across all three bots while every process looked healthy. The cause was a metric attribute that shadowed a method of the same name; the fix added a startup regression test.',
         ],
+        article: 'silent-telemetry-failure',
       },
     ],
   },
@@ -152,7 +153,7 @@ export const projects: Project[] = [
     icon: '/icons/computer.svg',
     architecture: [
       'Compute node A: bots, radio back end, self-hosted CI runner',
-      'Compute node B: game servers and supporting services',
+      'Compute node B: game servers (Minecraft, managed with AMP) and supporting services',
       'Prometheus with alert rules, plus Observatory',
       'Private tunnels for metrics; nothing exposed publicly for monitoring',
     ],
@@ -176,7 +177,7 @@ export const projects: Project[] = [
     slug: 'nostalgia-os',
     title: 'Nostalgia OS',
     pitch:
-      'This website: a retro desktop portfolio, being rebuilt from jQuery and HTML into React and TypeScript.',
+      'This website: a retro desktop portfolio rebuilt from jQuery into React and TypeScript, with a scrolling edition and a full desktop that share one content model.',
     category: 'web',
     status: 'in-development',
     role: 'Personal project: idea, design and build',
@@ -192,24 +193,30 @@ export const projects: Project[] = [
     icon: '/icons/file.svg',
     sections: [
       {
-        heading: 'Why',
+        heading: 'Purpose',
         paragraphs: [
-          'The original Nostalgia OS was a Windows-style desktop with a typewriter boot screen, a Start menu and an MSN-style contact window. It was fun, but it hid the useful information behind the novelty.',
-          'The rewrite keeps the look and splits it into two editions that share one content model: a fast Web edition for recruiters, and the Desktop edition for everyone who wants the old internet back.',
+          'One portfolio, two ways in: a fast scrolling site for people who want the facts, and a full retro desktop for people who want the old internet back. Every feature of the original Nostalgia OS is kept or improved in place.',
+        ],
+        article: 'nostalgia-os-migration',
+      },
+      {
+        heading: 'Architecture',
+        paragraphs: [
+          'One typed content model feeds both editions, so a project is written once and appears as a page, as a folder in Explorer and as a page in Internet Explorer. The build fails on invalid content, such as a project citing a video that does not exist.',
+          'Web pages are prerendered to static HTML. Only the home page carries a script, for the BIOS and the live telemetry panel; every other page ships no JavaScript under a strict content security policy.',
+          'The Desktop edition is a separate React entry with a small, unit-tested window manager. Apps such as Internet Explorer, Messenger and Task Manager load on first open.',
         ],
       },
       {
-        heading: 'How',
+        heading: 'Telemetry without exposure',
         paragraphs: [
-          'Every Web page is prerendered to static HTML at build time and ships no JavaScript at all, so it loads instantly, works for search engines and recruiting tools, and runs under a strict content security policy.',
-          'The Desktop edition is a separate React entry. Its windows are keyed by the same page paths as the Web edition, so every project and article opens as a window with its own deep link, and nothing is written twice.',
-          'Window management is a small pure reducer with unit tests: focus order, minimise, maximise, and clamping so a window can never be dragged somewhere unreachable. On phones it becomes a single full-screen window.',
+          'The site reads one small public status file of approved totals across all servers and apps. Unknown ids are dropped, malformed files are rejected, and missing or old data is shown as Unknown, never as zero or healthy.',
         ],
       },
       {
-        heading: 'Keeping it lean',
+        heading: 'Testing',
         paragraphs: [
-          'The only runtime dependency is React. Markdown for the DevBlog is rendered by a small safe subset written for this site, which never renders raw HTML. A size budget in CI fails the build if the desktop bundle or the stylesheets grow past their limits.',
+          'Unit tests cover content, the window manager and the status contract. Three browser suites in CI check the original boot, desktop behaviour, deep links, OldPortfolio.exe and the status views against the production build, and size budgets fail the build if a bundle grows past its limit.',
         ],
       },
     ],

@@ -27,7 +27,7 @@ even in unrendered files. Private specs and reports live outside the repo.
 ## Architecture
 
 - One content model (`src/content/`), three entries: Web (`index.html`, prerendered; only `/`
-  carries a script, `src/entry-home.tsx`, which hydrates the BIOS section; every other page has no
+  carries a script, `src/entry-home.tsx`, which hydrates the BIOS section and the live telemetry panel; every other page has no
   JavaScript and CSP `script-src 'none'`), Desktop (`desktop/index.html`, React window manager in
   `src/desktop/`), OldPortfolio.exe archive (`oldportfolio/index.html`).
 - One BIOS (`src/boot/`): `machine.ts` timeline, `BootScreen.tsx`, `boot.css`, used on `/`,

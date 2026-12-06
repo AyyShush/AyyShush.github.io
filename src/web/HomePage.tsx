@@ -2,7 +2,7 @@ import { AppLink } from '../components/AppLink';
 import { ProjectBadges } from '../components/Badges';
 import { FlowDiagram } from '../components/FlowDiagram';
 import { OsMark } from '../components/OsMark';
-import { StatusGadget } from '../components/StatusGadget';
+import { TelemetryPanel } from '../components/Telemetry';
 import {
   articleHref,
   articles,
@@ -131,7 +131,7 @@ export function HomePage() {
                 {e.period && <span className="muted"> · {e.period}</span>}
               </h3>
               <ul>
-                {e.points.map((p) => (
+                {e.points.slice(0, 3).map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
@@ -139,7 +139,7 @@ export function HomePage() {
           ))}
         </ol>
         <p>
-          <a href="/about/">More about me →</a>
+          <a href="/about/">Full experience, education and CV →</a>
         </p>
       </Chapter>
 
@@ -201,13 +201,14 @@ export function HomePage() {
             />
           </div>
           <div>
-            <h3>Public status</h3>
-            <StatusGadget />
-            <p className="small muted">
-              Missing or stale data is shown as missing or stale, never as healthy.
-            </p>
+            <h3>Live telemetry</h3>
+            {/* Hydrated by the home page script (entry-home.tsx), like the BIOS above. */}
+            <div id="telemetry">
+              <TelemetryPanel />
+            </div>
             <p>
-              <a href="/infrastructure/">How it fits together →</a>
+              <a href="/infrastructure/">What is published, and why →</a> ·{' '}
+              <a href="/desktop/#taskmgr">Task Manager</a>
             </p>
           </div>
         </div>
@@ -228,12 +229,9 @@ export function HomePage() {
             <p>
               Small Unity games and experiments, published on{' '}
               <AppLink href="https://ayyshush.itch.io/">Itch.io</AppLink> and{' '}
-              <AppLink href="https://www.youtube.com/@frostymart">YouTube</AppLink>:{' '}
-              {projects
-                .filter((p) => p.category === 'games')
-                .map((p) => p.title)
-                .join(', ')}
-              .
+              <AppLink href="https://www.youtube.com/@frostymart">YouTube</AppLink>. Every one is in
+              the <a href="#archive">archive</a>, and the videos are on the{' '}
+              <a href="/videos/">Videos</a> page.
             </p>
           </li>
           <li>
@@ -246,30 +244,29 @@ export function HomePage() {
           <li>
             <h3>An MA in games and playable experiences</h3>
             <p>
-              {edu.ma?.qualification}, {edu.ma?.institution}. VR, AR and simulation work:{' '}
-              {projects
-                .filter((p) => p.category === 'xr')
-                .map((p) => p.title)
-                .join(', ')}
-              .
+              {edu.ma?.qualification}, {edu.ma?.institution}, with VR, AR and simulation projects
+              such as <a href={projectHref('foul-sea')}>Foul-Sea</a>, my degree show piece.
             </p>
           </li>
-          {[...experience].reverse().map((e) => (
-            <li key={e.id}>
-              <h3>
-                {e.organisation}, {e.period}
-              </h3>
-              <p>{e.role}.</p>
-            </li>
-          ))}
+          <li>
+            <h3>Professional work</h3>
+            <p>
+              VR engineering at Gemba from 2022, then freelance from 2025: see{' '}
+              <a href="#experience">Experience</a>.
+            </p>
+          </li>
           <li>
             <h3>Systems I run myself</h3>
             <p>
               {projects
                 .filter((p) => p.category === 'systems' || p.category === 'bots')
-                .map((p) => p.title)
-                .join(', ')}
-              , and this site.
+                .map((p, i) => (
+                  <span key={p.slug}>
+                    {i > 0 && ', '}
+                    <a href={projectHref(p.slug)}>{p.title}</a>
+                  </span>
+                ))}
+              , and <a href={projectHref('nostalgia-os')}>this site</a>.
             </p>
           </li>
         </ol>
@@ -347,7 +344,7 @@ export function HomePage() {
           <div>
             <h3>Videos</h3>
             <ul className="video-list">
-              {videos.map((v) => (
+              {videos.slice(0, 5).map((v) => (
                 <li key={v.id}>
                   <AppLink href={`https://www.youtube.com/watch?v=${v.id}`}>{v.title}</AppLink>
                 </li>

@@ -65,7 +65,7 @@ export const work: Project[] = [
         heading: 'Challenges',
         paragraphs: [
           'Changing the engine under a live product. The move from PUN to Fusion had to keep every existing interaction working the same for users.',
-          'Choosing the right message. RPCs are good for one-off events; values that late joiners and every client must agree on belong in networked state. Getting that split right is what made sessions stable as they grew.',
+          'Choosing the right message. RPCs suit one-off events; values every client must agree on belong in networked state. Moving those values made multiplayer more stable.',
           'Headset limits. Downloads, logins and network calls use async/await so the app stays smooth in VR, and performance problems were found and fixed with the Unity Profiler on Quest 2 and 3.',
         ],
       },
