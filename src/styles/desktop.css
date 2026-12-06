@@ -1374,6 +1374,9 @@ button:disabled {
 }
 
 @media (max-width: 767px) {
+  .ie-address-bar input {
+    max-width: none;
+  }
   .desktop ul {
     flex-flow: row wrap;
     align-content: flex-start;

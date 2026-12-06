@@ -87,6 +87,12 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] All chapters are server-rendered and work without JavaScript; no horizontal overflow at 390 px.
 - [ ] Education, dated journey, media inventory and wider archive need owner-verified facts (see the private evidence ledger and blocker list).
 
+## Acceptance run (6 December)
+
+- `npm ci`, `npm audit --omit=dev --audit-level=high` (0 vulnerabilities), `npm test`, `npm run build`, `npm run size`, privacy scan: all exit 0.
+- Home, Web projects, a case study, the desktop, Projects, a case study in Internet Explorer and About Me captured at 1440x900, 1280x720, 768x1024, 390x844 and 320x568: no horizontal overflow, no page errors.
+- Waiting on Aayush: manual listening, real devices and screen readers, the blocker list (education, dates, CVs, contact route, archive additions), feed hosting and fields, merge and deployment.
+
 ## Tests run (latest batch)
 
 - `npx vitest run`: 66 passed (native app routing, file system, address allowlist, boot state machine, hand-off, sound lifecycle, desktop mapping, apps, earlier suites).
