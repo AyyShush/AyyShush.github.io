@@ -3,10 +3,11 @@
 title: Shipping Discord bots without breaking the server
 slug: safe-bot-deployments
 description: How my bots go from pull request to production, with tests on hosted runners, immutable releases, readiness checks and careful rollback.
+published: 2026-12-06
 tags: [ci-cd, github-actions, docker]
 projectIds: [society-bots, homelab]
 type: case-study
-draft: true
+draft: false
 ---
 
 My Discord bots run on my own hardware and are used by a live community. A bad deploy is very

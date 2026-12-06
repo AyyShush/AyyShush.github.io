@@ -3,10 +3,11 @@
 title: Prometheus or SQLite? Picking the right store for monitoring data
 slug: prometheus-vs-sqlite
 description: Why Observatory keeps time series in Prometheus and only application state in SQLite, and what "missing is not zero" means in practice.
+published: 2026-12-06
 tags: [dotnet, prometheus, architecture]
 projectIds: [observatory]
 type: deep-dive
-draft: true
+draft: false
 ---
 
 Observatory, my monitoring API, already had a SQLite database through EF Core when I started adding

@@ -354,7 +354,8 @@ export function HomePage() {
               ))}
             </ul>
             <p className="small">
-              Or watch them on <a href="/desktop/#youtoob">Youtoob</a>, in the Desktop edition.
+              <a href="/videos/">All videos and their case studies →</a> Or watch them on{' '}
+              <a href="/desktop/#youtoob">Youtoob</a>, in the Desktop edition.
             </p>
           </div>
         </div>

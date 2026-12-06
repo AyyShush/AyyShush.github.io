@@ -3,10 +3,11 @@
 title: Debugging a silent telemetry failure across three bots
 slug: silent-telemetry-failure
 description: Every bot looked healthy, every metrics endpoint answered, and half the numbers were missing. The cause was one attribute name.
+published: 2026-12-06
 tags: [python, prometheus, debugging]
 projectIds: [society-bots, observatory]
 type: deep-dive
-draft: true
+draft: false
 ---
 
 When I wired my Discord bots into Observatory, the dashboards came up fine. Process metrics were

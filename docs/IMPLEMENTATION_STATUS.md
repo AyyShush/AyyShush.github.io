@@ -30,7 +30,7 @@ Branch: `feat/nostalgia-os-v2` (from `master` @ `08fc1d0`). Draft PR #1. Not mer
 - [x] Case studies for Observatory, the Society Discord bots (Agent Smith, VERA, Family Bot) and the homelab, from read-only review of the source repositories and their recorded verification notes. Logical architecture only: no hostnames, ports, paths or IDs.
 - [x] Projects can carry verified highlights and an architecture diagram.
 - [x] ViceWave, Instable, Escape and Merlin's War confirmed from Aayush's CV and the Escape Itch.io page (Phase 10).
-- [x] DevBlog drafts: Nostalgia OS migration, silent telemetry failure, Prometheus vs SQLite, safe bot deployments. Hidden in production, visible in preview builds. None published until reviewed.
+- [x] DevBlog: Nostalgia OS migration (devlog, rewritten to match the restoration), silent telemetry failure, Prometheus vs SQLite, safe bot deployments. Published 6 December on Aayush's instruction to complete the DevBlog with verified content; RSS is generated.
 - [x] Work with me: services tied to project evidence, engagement steps, no rates or invented clients.
 - [x] Contact routes, CV link and availability are build-time variables (`.env.example`), unset by default and validated at build.
 - [x] Superseded: the original wallpapers, icons and sounds are restored with Aayush's approval (Phase 6). W95FA and Press Start 2P are SIL OFL 1.1; notices in `public/fonts/`.
@@ -94,6 +94,9 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] Case studies: Scaling multiplayer VR training (CV-level detail only), ViceWave, Escape; short write-ups for Foul-Sea, Withdrawal, Driveaholic, Stranded, Somewhere Beyond the Sea, Procedural Ant Farm, Text Adventure, the student portal; listings for Oh, how do I breathe?, Instable, Moonshine Crusaders, Merlin's War, GTA San Andreas mods.
 - [x] Desktop: every project folder with a video has `Video.url`, which opens it in Youtoob; Youtoob video pages link back to the case study. Links written as `/desktop/#...` open in place on the desktop.
 - [x] Home journey, About and AayushCV.txt show education and the recommendation quote.
+- [x] Videos page (`/videos/`, no JavaScript): every Youtoob video with links to YouTube, Youtoob (`/desktop/#video:<id>`) and its case study. On the desktop it opens Youtoob.
+- [x] OldPortfolio.exe skill bars: all 14 checked against the original `indexold.html` values in the browser suite.
+- [ ] Vlogs: none published. The YouTube channel cannot be read automatically, so only the 15 original videos are listed.
 - [ ] Not published: Woodland Whispers Coffeehouse, jam prototypes and other leads whose title, role or date is not confirmed.
 
 ## Acceptance run (6 December)

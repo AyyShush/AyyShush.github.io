@@ -200,7 +200,8 @@ export interface Target {
 export function routeTarget(href: string): Target | null {
   // Links written for the Web edition (/desktop/#youtoob) open in place on the desktop.
   const id = href.replace(/^\/desktop\/#/, '');
-  if (id === 'youtoob') return { window: 'ie', page: { kind: 'home' } };
+  // The Videos page is Youtoob on the desktop.
+  if (id === 'youtoob' || id === '/videos/') return { window: 'ie', page: { kind: 'home' } };
   const video = /^video:(.+)$/.exec(id);
   if (video)
     return videos.some((v) => v.id === video[1])

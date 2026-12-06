@@ -5,6 +5,7 @@ import { ArticleView, BlogListView } from '../views/BlogViews';
 import { ContactView } from '../views/ContactView';
 import { InfraView } from '../views/InfraView';
 import { ProjectListView, ProjectView } from '../views/ProjectViews';
+import { VideosView } from '../views/VideosView';
 
 export interface PageRoute {
   path: string;
@@ -69,6 +70,14 @@ export const routes: PageRoute[] = [
     icon: FILE,
     render: () => <ArticleView article={a} />,
   })),
+  {
+    path: '/videos/',
+    title: 'Videos',
+    description: 'Gameplay, prototypes and experiments from my YouTube channel.',
+    nav: 'Videos',
+    icon: '/icons/ie.png',
+    render: () => <VideosView />,
+  },
   {
     path: '/infrastructure/',
     title: 'Infrastructure',

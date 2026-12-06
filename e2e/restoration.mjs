@@ -351,6 +351,28 @@ async function newPage(opts = {}) {
     (await d.textContent('.ie-site h1')) === 'DevBlog',
   );
   await d.context().close();
+
+  const w = await newPage();
+  await w.goto(`${BASE}/videos/`);
+  check(
+    'videos page: every video, no script',
+    (await w.locator('.video-index > li').count()) === 15 &&
+      (await w.locator('script').count()) === 0,
+  );
+  await w.goto(`${BASE}/desktop/#video:CqUme1OFHNo`);
+  await w.waitForSelector('.video-page h2');
+  await w.click('.video-page button:has-text("case study")');
+  await w.waitForSelector('.ie-site h1');
+  check(
+    'youtoob: a video deep link opens, and links to its case study',
+    (await w.textContent('.ie-site h1')) === 'Foul-Sea',
+  );
+  await w.goto(`${BASE}/blog/`);
+  check(
+    'devblog: published articles listed',
+    (await w.locator('main a[href^="/blog/"]').count()) >= 4,
+  );
+  await w.context().close();
 }
 
 // 3. Touch: one tap opens.
@@ -398,6 +420,12 @@ async function newPage(opts = {}) {
   const p = await newPage();
   await p.goto(`${BASE}/oldportfolio/`);
   check('oldportfolio: welcome dialog', await p.locator('#startAlert').evaluate((d) => d.open));
+  const bars = await p.$$eval('progress.nes-progress', (els) => els.map((e) => e.value).join(','));
+  check(
+    'oldportfolio: the 14 original skill bars with their original values',
+    bars === '90,90,80,70,50,90,90,80,70,95,90,80,70,70',
+    bars,
+  );
   await p.keyboard.press('Escape');
   await p.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
   await p.waitForTimeout(150);
