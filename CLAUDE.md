@@ -5,6 +5,7 @@ personal contact details, CV files, employer material, private hostnames/IPs/pat
 even in unrendered files. Private specs and reports live outside the repo.
 
 ## Source of truth
+
 - The original Nostalgia OS (master at `08fc1d0`) is the visual and behavioural baseline. Every
   original experience is preserved, improved in place, or changed only with Aayush's explicit
   approval. Never silently remove or simplify a feature; Git history is not preservation.
@@ -16,6 +17,7 @@ even in unrendered files. Private specs and reports live outside the repo.
   desktop starts empty unless a deep link opens a window.
 
 ## Commands
+
 - `npm run dev` · `npm test` (Vitest) · `npm run check` (Biome) · `npm run typecheck`
 - `npm run build` typecheck + client build + SSR build + static prerender into `dist/`
 - `npm run size` per-entry gzip budgets · `node scripts/privacy-scan.mjs dist src content public docs`
@@ -23,6 +25,7 @@ even in unrendered files. Private specs and reports live outside the repo.
 - `VITE_PREVIEW=1 npm run build` Cloudflare preview build: drafts visible, noindex, no CNAME
 
 ## Architecture
+
 - One content model (`src/content/`), three entries: Web (`index.html`, prerendered, **no
   JavaScript**, CSP `script-src 'none'`), Desktop (`desktop/index.html`, React window manager in
   `src/desktop/`), OldPortfolio.exe archive (`oldportfolio/index.html`).
@@ -34,6 +37,7 @@ even in unrendered files. Private specs and reports live outside the repo.
   `src/lib/status.ts`; never fake metrics or fetch private systems from the browser.
 
 ## Content and assets
+
 - Only verified claims. No invented metrics, clients, dates or testimonials. Unconfirmed project
   wording uses `confirmed: false`. Contact routes, CV and availability come from `VITE_*` build
   variables; unset means "not available yet". British English, no em dashes.
@@ -41,6 +45,7 @@ even in unrendered files. Private specs and reports live outside the repo.
   location, age and the old form endpoint stay out. Simulated retro values are labelled as such.
 
 ## Guardrails
+
 - Runtime dependencies: react and react-dom only. Regular CSS.
 - Accessibility: semantic HTML, keyboard reachable, visible focus, reduced motion respected.
 - Never merge to `master`, deploy, change DNS, Pages or Cloudflare settings, or force push without
