@@ -65,10 +65,11 @@ describe('window manager', () => {
 
 describe('windowIdForPath', () => {
   it('maps Web edition paths to desktop windows', () => {
-    expect(windowIdForPath('/about/')).toBe('about');
-    expect(windowIdForPath('/projects/observatory/')).toBe('project:observatory');
-    expect(windowIdForPath('/infrastructure/')).toBe('computer');
+    expect(windowIdForPath('/about/')).toBe('/about/');
+    expect(windowIdForPath('/projects/observatory/')).toBe('/projects/observatory/');
+    expect(windowIdForPath('/infrastructure')).toBe('/infrastructure/');
     expect(windowIdForPath('/projects/does-not-exist/')).toBeNull();
     expect(windowIdForPath('/')).toBeNull();
+    expect(windowIdForPath('')).toBeNull();
   });
 });

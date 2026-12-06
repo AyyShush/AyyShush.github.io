@@ -6,7 +6,7 @@ employer material, private hostnames/IPs/paths, tokens or logs, even in unrender
 
 ## Commands
 
-- `npm run dev` local dev server (Web edition pages render client-side in dev)
+- `npm run dev` local dev server (Web pages are server-rendered by a small dev middleware in `vite.config.ts`)
 - `npm test` Vitest · `npm run check` Biome lint/format · `npm run typecheck`
 - `npm run build` typecheck + client build + SSR build + static prerender into `dist/`
 - `npm run size` gzip budget check (fails CI when exceeded)
@@ -14,8 +14,9 @@ employer material, private hostnames/IPs/paths, tokens or logs, even in unrender
 ## Architecture
 
 - Two editions, one content model (`src/content/`). Never duplicate copy between editions.
-  - **Web** (default, `/`): prerendered static HTML, ships **no JavaScript**. Pages in `src/web/`, routes in `src/app/routes.tsx`.
-  - **Desktop** (`/desktop/`): client-only React window manager in `src/desktop/`, reusing views from `src/views/`.
+  - **Web** (default, `/`): `index.html` template, prerendered to static HTML per route, ships **no JavaScript** (CSP `script-src 'none'`).
+  - **Desktop** (`/desktop/`): separate Vite entry `desktop/index.html`, client-only React window manager in `src/desktop/`.
+  - `src/app/routes.tsx` is the single page table. Desktop window ids are route paths, so new pages appear in both editions automatically.
 - Internal links use `AppLink`; the desktop intercepts them to open windows.
 - Articles: `content/blog/*.md`, flat frontmatter validated in `src/lib/frontmatter.ts`. Drafts are excluded from production builds. Markdown is rendered by a small safe subset (`src/lib/markdown.tsx`); never add raw HTML rendering.
 - Public status: `src/lib/status.ts` validates the public JSON contract; with no `VITE_STATUS_URL` the gadget says "unavailable". Never fake metrics, and never fetch private systems from the browser.

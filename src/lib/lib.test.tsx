@@ -26,7 +26,9 @@ describe('markdown', () => {
     expect(html).toContain('<h2>Title</h2>');
     expect(html).toContain('<strong>bold</strong>');
     expect(html).toContain('<code>code</code>');
-    expect(html).toContain('<a href="https://a.dev/" rel="noopener noreferrer">link</a>');
+    expect(html).toContain(
+      '<a href="https://a.dev/" target="_blank" rel="noopener noreferrer">link<span class="visually-hidden"> (opens in a new tab)</span></a>',
+    );
     expect(html).toContain('<ul><li>one</li><li>two</li></ul>');
     expect(html).toContain('x &lt; y');
   });

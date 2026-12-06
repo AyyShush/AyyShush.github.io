@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findRoute, getRoutes, NOT_FOUND } from '../app/routes';
+import { findRoute, NOT_FOUND, routes } from '../app/routes';
 import { parseArticle } from '../lib/frontmatter';
 import { profile } from './profile';
 import { validateContent } from './validate';
@@ -19,7 +19,7 @@ describe('content', () => {
 
 describe('routes', () => {
   it('has unique paths ending in a slash', () => {
-    const paths = getRoutes().map((r) => r.path);
+    const paths = routes.map((r) => r.path);
     expect(new Set(paths).size).toBe(paths.length);
     for (const p of paths) expect(p.endsWith('/')).toBe(true);
   });

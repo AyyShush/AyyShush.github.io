@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { articles, profile, projects } from '../content';
+import { articleHref, articles, profile, projectHref, projects } from '../content';
 import { AboutView } from '../views/AboutView';
 import { ArticleView, BlogListView } from '../views/BlogViews';
 import { ContactView } from '../views/ContactView';
@@ -11,78 +11,87 @@ export interface PageRoute {
   path: string;
   title: string;
   description: string;
-  /** Body content for the Web edition; also reused inside Desktop windows. */
+  /** Shown in Web edition navigation, and as the Desktop window icon. */
+  nav?: string;
+  icon?: string;
+  /** Page content. The Desktop edition renders the same thing inside a window. */
   render: () => ReactNode;
-  edition?: 'web' | 'desktop';
+  noindex?: boolean;
 }
 
-export const DESKTOP_PATH = '/desktop/';
+const FILE = '/icons/file.png';
 
-export function getRoutes(): PageRoute[] {
-  return [
-    {
-      path: '/',
-      title: `${profile.name}: software engineer`,
-      description: `${profile.name}, ${profile.role.toLowerCase()}. ${profile.headline}`,
-      render: () => <HomePage />,
-    },
-    {
-      path: '/about/',
-      title: 'About me',
-      description: `Experience, strengths and background of ${profile.name}.`,
-      render: () => <AboutView />,
-    },
-    {
-      path: '/projects/',
-      title: 'Projects',
-      description: 'Case studies and a catalogue of systems, bots, web projects and games.',
-      render: () => <ProjectListView />,
-    },
-    ...projects.map((p) => ({
-      path: `/projects/${p.slug}/`,
-      title: p.title,
-      description: p.pitch,
-      render: () => <ProjectView project={p} />,
-    })),
-    {
-      path: '/blog/',
-      title: 'DevBlog',
-      description: 'Development logs, deep dives and case studies.',
-      render: () => <BlogListView />,
-    },
-    ...articles.map((a) => ({
-      path: `/blog/${a.slug}/`,
-      title: a.title,
-      description: a.description,
-      render: () => <ArticleView article={a} />,
-    })),
-    {
-      path: '/infrastructure/',
-      title: 'Infrastructure',
-      description:
-        'How my homelab and monitoring fit together, and the public status of my services.',
-      render: () => <InfraView />,
-    },
-    {
-      path: '/contact/',
-      title: 'Work with me',
-      description: 'Independent development, troubleshooting and consulting.',
-      render: () => <ContactView />,
-    },
-    {
-      path: DESKTOP_PATH,
-      title: 'Desktop',
-      description: 'The interactive Nostalgia OS desktop edition of my portfolio.',
-      render: () => null,
-      edition: 'desktop',
-    },
-  ];
-}
+/** The single table of public pages. Prerendering, navigation and desktop deep links all read it. */
+export const routes: PageRoute[] = [
+  {
+    path: '/',
+    title: `${profile.name}: software engineer`,
+    description: `${profile.name}, ${profile.role.toLowerCase()}. ${profile.headline}`,
+    nav: 'Home',
+    render: () => <HomePage />,
+  },
+  {
+    path: '/about/',
+    title: 'About me',
+    description: `Experience, strengths and background of ${profile.name}.`,
+    nav: 'About',
+    icon: FILE,
+    render: () => <AboutView />,
+  },
+  {
+    path: '/projects/',
+    title: 'Projects',
+    description: 'Case studies and a catalogue of systems, bots, web projects and games.',
+    nav: 'Projects',
+    icon: '/icons/folder.png',
+    render: () => <ProjectListView />,
+  },
+  ...projects.map((p) => ({
+    path: projectHref(p.slug),
+    title: p.title,
+    description: p.pitch,
+    icon: p.icon ?? FILE,
+    render: () => <ProjectView project={p} />,
+  })),
+  {
+    path: '/blog/',
+    title: 'DevBlog',
+    description: 'Development logs, deep dives and case studies.',
+    nav: 'DevBlog',
+    icon: FILE,
+    render: () => <BlogListView />,
+  },
+  ...articles.map((a) => ({
+    path: articleHref(a.slug),
+    title: a.title,
+    description: a.description,
+    icon: FILE,
+    render: () => <ArticleView article={a} />,
+  })),
+  {
+    path: '/infrastructure/',
+    title: 'Infrastructure',
+    description:
+      'How my homelab and monitoring fit together, and the public status of my services.',
+    nav: 'Infrastructure',
+    icon: '/icons/browser.png',
+    render: () => <InfraView />,
+  },
+  {
+    path: '/contact/',
+    title: 'Work with me',
+    description: 'Independent development, troubleshooting and consulting.',
+    nav: 'Work with me',
+    icon: '/icons/messenger.png',
+    render: () => <ContactView />,
+  },
+];
 
 export const NOT_FOUND: PageRoute = {
   path: '/404.html',
   title: 'Page not found',
   description: 'This page does not exist.',
+  noindex: true,
   render: () => (
     <div className="prose">
       <p>That page could not be found. It may have moved when this site was rebuilt.</p>
@@ -93,7 +102,8 @@ export const NOT_FOUND: PageRoute = {
   ),
 };
 
+const byPath = new Map(routes.map((r) => [r.path, r]));
+
 export function findRoute(path: string): PageRoute {
-  const normal = path.endsWith('/') || path.endsWith('.html') ? path : `${path}/`;
-  return getRoutes().find((r) => r.path === normal) ?? NOT_FOUND;
+  return byPath.get(path.endsWith('/') ? path : `${path}/`) ?? NOT_FOUND;
 }

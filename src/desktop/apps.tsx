@@ -1,66 +1,27 @@
 import type { ReactNode } from 'react';
-import { articleBySlug, projectBySlug } from '../content';
-import { AboutView } from '../views/AboutView';
-import { ArticleView, BlogListView } from '../views/BlogViews';
-import { ContactView } from '../views/ContactView';
-import { InfraView } from '../views/InfraView';
-import { ProjectListView, ProjectView } from '../views/ProjectViews';
+import { findRoute, NOT_FOUND } from '../app/routes';
 import { ControlPanel } from './ControlPanel';
 import type { WinSpec } from './windows';
 import { Youtoob } from './Youtoob';
 
-export interface AppDef {
-  id: string;
-  title: string;
-  icon: string;
-  /** The Web edition page with the same content, used for deep links. */
-  href?: string;
-  render: () => ReactNode;
-}
+/**
+ * Window ids are Web edition paths ("/projects/observatory/"), so the route table is the only
+ * place content is mapped. Desktop-only apps use plain ids.
+ */
+const DESKTOP_ONLY: Record<string, { title: string; icon: string; render: () => ReactNode }> = {
+  youtoob: { title: 'Youtoob', icon: '/icons/browser.png', render: () => <Youtoob /> },
+  control: { title: 'Control Panel', icon: '/icons/folder.png', render: () => <ControlPanel /> },
+};
 
-export const APPS: AppDef[] = [
-  {
-    id: 'about',
-    title: 'About Me',
-    icon: '/icons/file.png',
-    href: '/about/',
-    render: () => <AboutView />,
-  },
-  {
-    id: 'projects',
-    title: 'Projects',
-    icon: '/icons/folder.png',
-    href: '/projects/',
-    render: () => <ProjectListView />,
-  },
-  {
-    id: 'blog',
-    title: 'DevBlog',
-    icon: '/icons/file.png',
-    href: '/blog/',
-    render: () => <BlogListView />,
-  },
-  {
-    id: 'computer',
-    title: 'My Computer',
-    icon: '/icons/browser.png',
-    href: '/infrastructure/',
-    render: () => <InfraView />,
-  },
-  {
-    id: 'messenger',
-    title: 'Messenger',
-    icon: '/icons/messenger.png',
-    href: '/contact/',
-    render: () => <ContactView />,
-  },
-  { id: 'youtoob', title: 'Youtoob', icon: '/icons/browser.png', render: () => <Youtoob /> },
-  {
-    id: 'control',
-    title: 'Control Panel',
-    icon: '/icons/folder.png',
-    render: () => <ControlPanel />,
-  },
+/** Launchers shown on the desktop and in the Start menu, in order. */
+const LAUNCHERS = [
+  '/about/',
+  '/projects/',
+  '/blog/',
+  '/infrastructure/',
+  '/contact/',
+  'youtoob',
+  'control',
 ];
 
 /** Plain links shown as desktop shortcuts, as on the original desktop. */
@@ -70,45 +31,20 @@ export const SHORTCUTS = [
   { title: 'Escape.exe', icon: '/icons/escape.png', href: 'https://ayyshush.itch.io/escape' },
 ];
 
-export interface OpenTarget {
-  spec: WinSpec;
-  render: () => ReactNode;
-  href?: string;
-}
-
-/** Resolves a window id (e.g. "about", "project:observatory") to what it shows. */
-export function resolveWindow(id: string): OpenTarget | null {
-  const [kind, arg] = id.split(':');
-  const app = APPS.find((a) => a.id === kind);
-  if (app && !arg)
-    return { spec: { id, title: app.title, icon: app.icon }, render: app.render, href: app.href };
-  if (kind === 'project' && arg) {
-    const p = projectBySlug(arg);
-    if (!p) return null;
-    return {
-      spec: { id, title: p.title, icon: p.icon ?? '/icons/file.png' },
-      render: () => <ProjectView project={p} />,
-      href: `/projects/${p.slug}/`,
-    };
-  }
-  if (kind === 'article' && arg) {
-    const a = articleBySlug(arg);
-    if (!a) return null;
-    return {
-      spec: { id, title: `${a.title}.txt`, icon: '/icons/file.png' },
-      render: () => <ArticleView article={a} />,
-      href: `/blog/${a.slug}/`,
-    };
-  }
-  return null;
-}
-
-/** Maps a Web edition path to the desktop window showing the same content. */
+/** Returns a window id for a path, or null if the desktop has no window for it. */
 export function windowIdForPath(path: string): string | null {
-  const app = APPS.find((a) => a.href === path);
-  if (app) return app.id;
-  const m = /^\/(projects|blog)\/([a-z0-9-]+)\/$/.exec(path);
-  if (!m) return null;
-  const id = `${m[1] === 'projects' ? 'project' : 'article'}:${m[2]}`;
-  return resolveWindow(id) ? id : null;
+  const route = findRoute(path);
+  // The home page has no window: it is the Web edition itself.
+  return route === NOT_FOUND || route.path === '/' ? null : route.path;
 }
+
+export function resolveWindow(id: string): (WinSpec & { render: () => ReactNode }) | null {
+  const app = DESKTOP_ONLY[id];
+  if (app) return { id, ...app };
+  const routeId = windowIdForPath(id);
+  if (!routeId) return null;
+  const r = findRoute(routeId);
+  return { id: routeId, title: r.title, icon: r.icon ?? '/icons/file.png', render: r.render };
+}
+
+export const APPS = LAUNCHERS.map((id) => resolveWindow(id) as WinSpec);

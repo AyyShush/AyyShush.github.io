@@ -1,11 +1,8 @@
 /** Public content model shared by the Web and Desktop editions. Everything here is published. */
 
-export type LinkKind = 'github' | 'itch' | 'youtube' | 'website';
-
 export interface ExternalLink {
   label: string;
   href: string;
-  kind?: LinkKind;
 }
 
 export interface Profile {
@@ -14,6 +11,7 @@ export interface Profile {
   headline: string;
   summary: string[];
   strengths: string[];
+  github: string;
   links: ExternalLink[];
   /** null until Aayush approves a public CV. */
   cvHref: string | null;

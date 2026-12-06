@@ -1,5 +1,5 @@
 import { AppLink } from '../components/AppLink';
-import { type Article, articles } from '../content';
+import { type Article, articleHref, articles } from '../content';
 import { Markdown } from '../lib/markdown';
 
 const fmtDate = (iso: string) =>
@@ -31,7 +31,7 @@ export function BlogListView({ limit }: { limit?: number }) {
     <ul className="article-list">
       {list.map((a) => (
         <li key={a.slug}>
-          <AppLink href={`/blog/${a.slug}/`}>{a.title}</AppLink>
+          <AppLink href={articleHref(a.slug)}>{a.title}</AppLink>
           <ArticleMeta article={a} />
           <p>{a.description}</p>
         </li>

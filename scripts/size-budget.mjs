@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 // The Web edition ships no JS; this budget covers the Desktop edition (React included).
-const BUDGET_KB = { js: 90, css: 12 };
+const BUDGET_KB = { js: 90, css: 8 };
 const dir = 'dist/assets';
 const totals = { js: 0, css: 0 };
 

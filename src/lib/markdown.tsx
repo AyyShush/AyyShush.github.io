@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { isExternal, safeHref } from './url';
+import { AppLink } from '../components/AppLink';
+import { safeHref } from './url';
 
 /**
  * A deliberately small Markdown subset rendered straight to React elements.
@@ -77,7 +78,7 @@ export function parseBlocks(src: string): Block[] {
 
 const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*)|(\[[^\]]+\]\([^)\s]+\))/g;
 
-export function renderInline(text: string): ReactNode[] {
+function renderInline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(INLINE)) {
@@ -93,9 +94,9 @@ export function renderInline(text: string): ReactNode[] {
       const safe = safeHref(href ?? '');
       out.push(
         safe ? (
-          <a key={key} href={safe} {...(isExternal(safe) ? { rel: 'noopener noreferrer' } : {})}>
+          <AppLink key={key} href={safe}>
             {label}
-          </a>
+          </AppLink>
         ) : (
           label
         ),

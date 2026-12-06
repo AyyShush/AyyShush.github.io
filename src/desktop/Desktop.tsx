@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { NavigateContext } from '../components/AppLink';
+import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { AppLink, NavigateContext } from '../components/AppLink';
 import { OsMark } from '../components/OsMark';
 import { load, save } from '../lib/storage';
 import { APPS, resolveWindow, SHORTCUTS, windowIdForPath } from './apps';
@@ -23,15 +23,10 @@ function useMedia(query: string) {
   return match;
 }
 
-function shouldBoot(style: BootStyle) {
-  if (style === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    return false;
-  try {
-    return !sessionStorage.getItem(BOOT_SEEN);
-  } catch {
-    return true;
-  }
-}
+const shouldBoot = (style: BootStyle) =>
+  style !== 'off' &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+  load(BOOT_SEEN, ['1'], '' as '1', true) !== '1';
 
 const pathFromHash = () => decodeURIComponent(window.location.hash.slice(1)) || null;
 
@@ -44,31 +39,25 @@ export default function Desktop() {
   const [startOpen, setStartOpen] = useState(false);
   const startRef = useRef<HTMLDivElement>(null);
 
-  const open = useCallback((id: string, push = true) => {
+  // Opening a routed window writes its path to the hash. The hash listener is idempotent, so
+  // back/forward and deep links (/desktop/#/projects/observatory/) take the same path.
+  const open = useCallback((id: string) => {
     const target = resolveWindow(id);
     if (!target) return false;
-    dispatch({ type: 'open', spec: target.spec });
+    dispatch({ type: 'open', spec: { id: target.id, title: target.title, icon: target.icon } });
     setStartOpen(false);
-    if (push && target.href && pathFromHash() !== target.href) {
-      history.pushState(null, '', `#${target.href}`);
-    }
+    if (target.id.startsWith('/') && pathFromHash() !== target.id) window.location.hash = target.id;
     return true;
   }, []);
 
-  // Deep links: /desktop/#/projects/observatory/ opens that window; back/forward follow the hash.
   useEffect(() => {
     const fromHash = () => {
       const id = windowIdForPath(pathFromHash() ?? '');
-      if (id) open(id, false);
+      if (id) open(id);
     };
-    if (!windowIdForPath(pathFromHash() ?? '')) open('about', false);
-    fromHash();
+    open(windowIdForPath(pathFromHash() ?? '') ?? '/about/');
     window.addEventListener('hashchange', fromHash);
-    window.addEventListener('popstate', fromHash);
-    return () => {
-      window.removeEventListener('hashchange', fromHash);
-      window.removeEventListener('popstate', fromHash);
-    };
+    return () => window.removeEventListener('hashchange', fromHash);
   }, [open]);
 
   useEffect(() => {
@@ -105,11 +94,7 @@ export default function Desktop() {
 
   const finishBoot = useCallback(() => {
     setBooting(false);
-    try {
-      sessionStorage.setItem(BOOT_SEEN, '1');
-    } catch {
-      // ignore
-    }
+    save(BOOT_SEEN, '1', true);
   }, []);
 
   const prefs = useMemo(
@@ -129,13 +114,7 @@ export default function Desktop() {
     [theme, boot],
   );
 
-  const navigate = useCallback(
-    (href: string) => {
-      const id = windowIdForPath(href);
-      return id ? open(id) : false;
-    },
-    [open],
-  );
+  const navigate = useCallback((href: string) => open(windowIdForPath(href) ?? ''), [open]);
 
   const top = topWindow(state);
   const shown = mobile ? state.windows.filter((w) => w.id === top?.id) : state.windows;
@@ -161,16 +140,10 @@ export default function Desktop() {
               ))}
               {SHORTCUTS.map((s) => (
                 <li key={s.href}>
-                  <a
-                    className="desktop-icon"
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <AppLink className="desktop-icon" href={s.href}>
                     <img src={s.icon} alt="" width={48} height={48} />
                     <span>{s.title}</span>
-                    <span className="visually-hidden"> (opens in a new tab)</span>
-                  </a>
+                  </AppLink>
                 </li>
               ))}
               <li>
@@ -190,7 +163,7 @@ export default function Desktop() {
               mobile={mobile}
               dispatch={dispatch}
             >
-              {resolveWindow(w.id)?.render()}
+              <WindowContent id={w.id} />
             </Window>
           ))}
 
@@ -255,6 +228,11 @@ export default function Desktop() {
     </PrefsContext.Provider>
   );
 }
+
+/** Content depends only on the id, so dragging or focusing a window never re-renders it. */
+const WindowContent = memo(function WindowContent({ id }: { id: string }) {
+  return <>{resolveWindow(id)?.render()}</>;
+});
 
 function Clock() {
   const [now, setNow] = useState(() => new Date());

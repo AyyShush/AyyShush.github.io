@@ -1,5 +1,6 @@
 import { AppLink } from '../components/AppLink';
 import { StatusGadget } from '../components/StatusGadget';
+import { projectHref } from '../content';
 
 const LAYERS = [
   { name: 'Linux compute nodes and application exporters', state: 'running' },
@@ -41,8 +42,8 @@ export function InfraView() {
       <h3>Public status</h3>
       <StatusGadget />
       <p>
-        Read more in the <AppLink href="/projects/observatory/">Observatory case study</AppLink> and
-        the <AppLink href="/projects/homelab/">homelab overview</AppLink>.
+        Read more in the <AppLink href={projectHref('observatory')}>Observatory case study</AppLink>{' '}
+        and the <AppLink href={projectHref('homelab')}>homelab overview</AppLink>.
       </p>
     </div>
   );

@@ -116,7 +116,6 @@ export const projects: Project[] = [
       {
         label: 'Source on GitHub',
         href: 'https://github.com/AyyShush/ayyshush.github.io',
-        kind: 'github',
       },
     ],
     icon: '/icons/file.png',
@@ -159,7 +158,7 @@ export const projects: Project[] = [
     stack: ['Unity'],
     featured: false,
     confirmed: false,
-    links: [{ label: 'Play on Itch.io', href: 'https://ayyshush.itch.io/instable', kind: 'itch' }],
+    links: [{ label: 'Play on Itch.io', href: 'https://ayyshush.itch.io/instable' }],
     icon: '/icons/instable.png',
     sections: [],
   },
@@ -174,11 +173,10 @@ export const projects: Project[] = [
     featured: false,
     confirmed: false,
     links: [
-      { label: 'Play on Itch.io', href: 'https://ayyshush.itch.io/escape', kind: 'itch' },
+      { label: 'Play on Itch.io', href: 'https://ayyshush.itch.io/escape' },
       {
         label: 'Gameplay video',
         href: 'https://www.youtube.com/watch?v=x-tyw9oJROM',
-        kind: 'youtube',
       },
     ],
     icon: '/icons/escape.png',
@@ -198,7 +196,6 @@ export const projects: Project[] = [
       {
         label: 'Source on GitHub',
         href: 'https://github.com/AyyShush/Merlin-War-Card-Game',
-        kind: 'github',
       },
     ],
     sections: [],

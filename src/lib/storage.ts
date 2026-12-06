@@ -1,17 +1,30 @@
-/** localStorage that fails quietly when storage is blocked. */
-export function load<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+/** Web storage that fails quietly when storage is blocked. */
+const store = (session: boolean): Storage | null => {
   try {
-    const v = localStorage.getItem(key);
+    return session ? sessionStorage : localStorage;
+  } catch {
+    return null;
+  }
+};
+
+export function load<T extends string>(
+  key: string,
+  allowed: readonly T[],
+  fallback: T,
+  session = false,
+): T {
+  try {
+    const v = store(session)?.getItem(key);
     return allowed.includes(v as T) ? (v as T) : fallback;
   } catch {
     return fallback;
   }
 }
 
-export function save(key: string, value: string) {
+export function save(key: string, value: string, session = false) {
   try {
-    localStorage.setItem(key, value);
+    store(session)?.setItem(key, value);
   } catch {
-    // Storage blocked: the preference just isn't remembered.
+    // Storage blocked or full: the preference just isn't remembered.
   }
 }

@@ -1,27 +1,17 @@
 import type { ReactNode } from 'react';
+import { type PageRoute, routes } from '../app/routes';
+import { AppLink } from '../components/AppLink';
 import { OsMark } from '../components/OsMark';
+import { Panel } from '../components/Panel';
 import { StatusGadget } from '../components/StatusGadget';
 import { profile } from '../content';
 
-export const NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/about/', label: 'About' },
-  { href: '/projects/', label: 'Projects' },
-  { href: '/blog/', label: 'DevBlog' },
-  { href: '/infrastructure/', label: 'Infrastructure' },
-  { href: '/contact/', label: 'Work with me' },
-];
+const NAV = routes.filter((r) => r.nav);
 
 const isCurrent = (href: string, path: string) =>
   href === '/' ? path === '/' : path.startsWith(href);
 
-interface Props {
-  path: string;
-  title: string;
-  children: ReactNode;
-}
-
-export function WebLayout({ path, title, children }: Props) {
+export function WebLayout({ route, children }: { route: PageRoute; children: ReactNode }) {
   return (
     <div className="web">
       <a className="skip-link" href="#main">
@@ -40,9 +30,9 @@ export function WebLayout({ path, title, children }: Props) {
         <nav aria-label="Main" className="menu-bar">
           <ul>
             {NAV.map((n) => (
-              <li key={n.href}>
-                <a href={n.href} aria-current={isCurrent(n.href, path) ? 'page' : undefined}>
-                  {n.label}
+              <li key={n.path}>
+                <a href={n.path} aria-current={isCurrent(n.path, route.path) ? 'page' : undefined}>
+                  {n.nav}
                 </a>
               </li>
             ))}
@@ -51,30 +41,22 @@ export function WebLayout({ path, title, children }: Props) {
       </header>
       <div className="web-columns">
         <main id="main" className="web-main" tabIndex={-1}>
-          {path !== '/' && <h1 className="page-title">{title}</h1>}
+          {route.path !== '/' && <h1 className="page-title">{route.title}</h1>}
           {children}
         </main>
         <aside className="web-sidebar" aria-label="System">
-          <section className="panel">
-            <h2 className="title-bar">System status</h2>
-            <div className="panel-body">
-              <StatusGadget />
-            </div>
-          </section>
-          <section className="panel">
-            <h2 className="title-bar">Elsewhere</h2>
-            <div className="panel-body">
-              <ul className="link-list">
-                {profile.links.map((l) => (
-                  <li key={l.href}>
-                    <a href={l.href} rel="noopener noreferrer">
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          <Panel title="System status" id="status">
+            <StatusGadget />
+          </Panel>
+          <Panel title="Elsewhere" id="elsewhere">
+            <ul className="link-list">
+              {profile.links.map((l) => (
+                <li key={l.href}>
+                  <AppLink href={l.href}>{l.label}</AppLink>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         </aside>
       </div>
       <footer className="web-footer taskbar-like">

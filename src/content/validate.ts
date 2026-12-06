@@ -2,37 +2,23 @@ import { safeHref } from '../lib/url';
 import { articles } from './blog';
 import { experience, services } from './profile';
 import { projects } from './projects';
-
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+import { SLUG } from './urls';
 
 /** Returns a list of problems with the public content. The build fails if any are found. */
 export function validateContent(): string[] {
   const errors: string[] = [];
-  const dupes = (kind: string, ids: string[]) => {
-    const seen = new Set<string>();
-    for (const id of ids) {
-      if (seen.has(id)) errors.push(`Duplicate ${kind} "${id}"`);
-      seen.add(id);
-    }
+  const ids = {
+    'project slug': projects.map((p) => p.slug),
+    'article slug': articles.map((a) => a.slug),
+    'experience id': experience.map((e) => e.id),
+    'service id': services.map((s) => s.id),
   };
-  dupes(
-    'project slug',
-    projects.map((p) => p.slug),
-  );
-  dupes(
-    'article slug',
-    articles.map((a) => a.slug),
-  );
-  dupes(
-    'experience id',
-    experience.map((e) => e.id),
-  );
-  dupes(
-    'service id',
-    services.map((s) => s.id),
-  );
+  for (const [kind, list] of Object.entries(ids)) {
+    const dupes = list.filter((id, i) => list.indexOf(id) !== i);
+    for (const id of dupes) errors.push(`Duplicate ${kind} "${id}"`);
+  }
 
-  const slugs = new Set(projects.map((p) => p.slug));
+  const slugs = new Set(ids['project slug']);
   for (const p of projects) {
     if (!SLUG.test(p.slug)) errors.push(`Invalid project slug "${p.slug}"`);
     if (!p.title.trim() || !p.pitch.trim())

@@ -1,5 +1,7 @@
 import type { Experience, Profile, Service } from './types';
 
+const GITHUB = 'https://github.com/AyyShush';
+
 export const profile: Profile = {
   name: 'Aayush Shukla',
   role: 'Software engineer and independent developer',
@@ -16,10 +18,11 @@ export const profile: Profile = {
     'Linux, Docker and self-hosting',
     'Discord bots and AI integration',
   ],
+  github: GITHUB,
   links: [
-    { label: 'GitHub', href: 'https://github.com/AyyShush', kind: 'github' },
-    { label: 'Itch.io', href: 'https://ayyshush.itch.io/', kind: 'itch' },
-    { label: 'YouTube', href: 'https://www.youtube.com/@frostymart', kind: 'youtube' },
+    { label: 'GitHub', href: GITHUB },
+    { label: 'Itch.io', href: 'https://ayyshush.itch.io/' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@frostymart' },
   ],
   cvHref: null,
   contactHref: null,

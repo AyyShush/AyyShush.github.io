@@ -1,7 +1,8 @@
+import { AppLink } from '../components/AppLink';
 import { Panel } from '../components/Panel';
 import { experience, profile, projects, services } from '../content';
 import { BlogListView } from '../views/BlogViews';
-import { ProjectCard } from '../views/ProjectViews';
+import { FeaturedProjects } from '../views/ProjectViews';
 
 export function HomePage() {
   return (
@@ -29,9 +30,9 @@ export function HomePage() {
             <a className="button" href="/contact/">
               Work with me
             </a>
-            <a className="button" href="https://github.com/AyyShush" rel="noopener noreferrer">
+            <AppLink className="button" href={profile.github}>
               GitHub
-            </a>
+            </AppLink>
           </div>
           <p className="muted small">{profile.availability}</p>
         </div>
@@ -61,13 +62,7 @@ export function HomePage() {
       </Panel>
 
       <Panel title="Selected projects" id="projects">
-        <div className="card-grid">
-          {projects
-            .filter((p) => p.featured)
-            .map((p) => (
-              <ProjectCard key={p.slug} project={p} />
-            ))}
-        </div>
+        <FeaturedProjects />
         <p>
           <a href="/projects/">All {projects.length} projects →</a>
         </p>

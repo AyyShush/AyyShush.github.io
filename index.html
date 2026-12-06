@@ -6,6 +6,7 @@
     <title>%TITLE%</title>
     <meta name="description" content="%DESCRIPTION%" />
     <meta name="author" content="Aayush Shukla" />
+    <meta name="robots" content="%ROBOTS%" />
     <link rel="canonical" href="https://ayyshush.dev%PATH%" />
     <meta property="og:title" content="%TITLE%" />
     <meta property="og:description" content="%DESCRIPTION%" />
@@ -14,13 +15,13 @@
     <meta name="theme-color" content="#ffb3e6" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com data:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/w95fa.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles/web-entry.css" />
   </head>
   <body>
     <div id="root"><!--app--></div>
-    <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>

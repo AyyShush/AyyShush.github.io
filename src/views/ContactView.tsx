@@ -1,5 +1,5 @@
 import { AppLink } from '../components/AppLink';
-import { engagementSteps, profile, projectBySlug, services } from '../content';
+import { engagementSteps, profile, projectBySlug, projectHref, services } from '../content';
 
 export function ContactView() {
   return (
@@ -15,9 +15,7 @@ export function ContactView() {
               {s.evidence.map((slug, i) => (
                 <span key={slug}>
                   {i > 0 && ', '}
-                  <AppLink href={`/projects/${slug}/`}>
-                    {projectBySlug(slug)?.title ?? slug}
-                  </AppLink>
+                  <AppLink href={projectHref(slug)}>{projectBySlug(slug)?.title ?? slug}</AppLink>
                 </span>
               ))}
             </span>
@@ -38,7 +36,7 @@ export function ContactView() {
       ) : (
         <p>
           A direct contact route is not available yet. In the meantime you can find me on{' '}
-          <AppLink href="https://github.com/AyyShush">GitHub</AppLink>.
+          <AppLink href={profile.github}>GitHub</AppLink>.
         </p>
       )}
     </div>

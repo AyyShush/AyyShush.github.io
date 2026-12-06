@@ -1,15 +1,21 @@
 import { AppLink } from '../components/AppLink';
 import { ProjectBadges } from '../components/Badges';
-import { articles, categoryLabels, type Project, type ProjectCategory, projects } from '../content';
-
-export const projectHref = (p: Project) => `/projects/${p.slug}/`;
+import {
+  articleHref,
+  articles,
+  categoryLabels,
+  type Project,
+  type ProjectCategory,
+  projectHref,
+  projects,
+} from '../content';
 
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="project-card">
       <h3>
         {project.icon && <img src={project.icon} alt="" width={32} height={32} />}
-        <AppLink href={projectHref(project)}>{project.title}</AppLink>
+        <AppLink href={projectHref(project.slug)}>{project.title}</AppLink>
       </h3>
       <ProjectBadges project={project} />
       <p>{project.pitch}</p>
@@ -18,18 +24,24 @@ export function ProjectCard({ project }: { project: Project }) {
   );
 }
 
+export function FeaturedProjects() {
+  return (
+    <div className="card-grid">
+      {projects
+        .filter((p) => p.featured)
+        .map((p) => (
+          <ProjectCard key={p.slug} project={p} />
+        ))}
+    </div>
+  );
+}
+
 export function ProjectListView() {
   const byCategory = Object.keys(categoryLabels) as ProjectCategory[];
   return (
     <div className="prose">
       <h3>Featured</h3>
-      <div className="card-grid">
-        {projects
-          .filter((p) => p.featured)
-          .map((p) => (
-            <ProjectCard key={p.slug} project={p} />
-          ))}
-      </div>
+      <FeaturedProjects />
       <h3>Catalogue</h3>
       {byCategory.map((cat) => {
         const list = projects.filter((p) => p.category === cat);
@@ -40,7 +52,7 @@ export function ProjectListView() {
             <ul className="file-list">
               {list.map((p) => (
                 <li key={p.slug}>
-                  <AppLink href={projectHref(p)}>{p.title}</AppLink>
+                  <AppLink href={projectHref(p.slug)}>{p.title}</AppLink>
                   <span className="muted"> {p.pitch}</span>
                 </li>
               ))}
@@ -93,7 +105,7 @@ export function ProjectView({ project }: { project: Project }) {
           <ul>
             {related.map((a) => (
               <li key={a.slug}>
-                <AppLink href={`/blog/${a.slug}/`}>{a.title}</AppLink>
+                <AppLink href={articleHref(a.slug)}>{a.title}</AppLink>
               </li>
             ))}
           </ul>
