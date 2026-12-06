@@ -327,3 +327,12 @@ blockquote {
     scroll-behavior: auto !important;
   }
 }
+
+.desktop-fallback {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  color: #fff;
+  text-shadow: 1px 1px 2px #000;
+}

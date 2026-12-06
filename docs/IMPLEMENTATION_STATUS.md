@@ -3,12 +3,15 @@
 Branch: `feat/nostalgia-os-v2` (from `master` @ `08fc1d0`). Not merged, not deployed.
 
 ## Done
+
 ### Phase 0: audit
+
 - [x] Inventory of legacy pages, CSS, JS, assets and third-party code. Findings kept outside this public repo.
 - [x] Legacy files removed from the branch tree (they remain in Git history). `CNAME` moved to `public/`.
 - [x] Reused assets re-encoded with metadata stripped: 5 wallpapers (~0.9 MB total, from ~30 MB of originals), 7 icons at 64px, the W95FA font (12 KB).
 
 ### Phase 1: foundation and Web edition
+
 - [x] React 19 + TypeScript + Vite, Biome, Vitest. Runtime dependencies: `react`, `react-dom` only.
 - [x] Shared design tokens from the original theme (pink title bars, hard shadows, W95FA, classic chrome) and theme presets.
 - [x] Typed content model: profile, experience, projects, services, Markdown articles. Build fails on invalid content.
@@ -19,9 +22,11 @@ Branch: `feat/nostalgia-os-v2` (from `master` @ `08fc1d0`). Not merged, not depl
 - [x] CI workflow: Biome, tests, build, size budget, `npm audit`.
 
 ## Tests run
+
 See the PR description for the exact commands and results of the latest batch.
 
 ## Known gaps and pending decisions
+
 - Contact route, public CV, freelance availability: awaiting Aayush.
 - Projects marked `confirmed: false` show an "Unconfirmed" badge until the wording is approved.
 - Rights to confirm: wallpapers, W95FA font licence, MSN/IE-style icons.

@@ -1,0 +1,369 @@
+/* Desktop edition. Loaded only by /desktop/. */
+body:has(.os) {
+  overflow: hidden;
+}
+
+.os {
+  position: fixed;
+  inset: 0;
+  font-family: var(--font-ui);
+}
+
+.desktop-icons ul {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+  height: calc(100vh - var(--taskbar-h) - 16px);
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 92px;
+  padding: 6px 2px;
+  color: #fff;
+  font: 14px / 1.2 var(--font-ui);
+  text-align: center;
+  text-decoration: none;
+  text-shadow:
+    1px 1px 1px #000,
+    0 0 3px #000;
+  background: none;
+  border: 1px dashed transparent;
+  cursor: pointer;
+}
+.desktop-icon:hover,
+.desktop-icon:focus-visible {
+  background: rgba(255, 179, 230, 0.35);
+  border-color: #fff;
+  outline: none;
+}
+
+/* Windows */
+.os-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.os-window.fixed {
+  inset: 0 0 var(--taskbar-h) 0;
+  box-shadow: none;
+}
+.os-window[hidden] {
+  display: none;
+}
+.os-window .title-bar {
+  flex: none;
+  min-height: 32px;
+  padding: 3px 4px 3px 8px;
+  cursor: default;
+  user-select: none;
+  touch-action: none;
+}
+.os-window:not(.active) .title-bar {
+  background: var(--panel-bg);
+  color: var(--muted);
+}
+.os-window .title-bar h2 {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.title-controls {
+  display: flex;
+  gap: 3px;
+}
+.title-controls button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  font: 16px / 1 var(--font-ui);
+  background: var(--chrome);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset -1px -1px 0 var(--chrome-dark),
+    inset 1px 1px 0 #fff;
+  cursor: pointer;
+}
+.title-controls button:hover {
+  background: var(--accent-strong);
+}
+.window-body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  overscroll-behavior: contain;
+}
+.resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    var(--chrome-dark) 50%,
+    var(--chrome-dark) 60%,
+    transparent 60%,
+    transparent 70%,
+    var(--chrome-dark) 70%,
+    var(--chrome-dark) 80%,
+    transparent 80%
+  );
+}
+
+/* Taskbar */
+.os-taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--taskbar-h);
+  padding: 0 4px;
+  background: var(--accent);
+  border-top: 1px solid var(--border);
+}
+.start {
+  position: relative;
+}
+.start-button,
+.task-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  font: 15px var(--font-ui);
+  background: var(--accent);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.start-button[aria-expanded="true"],
+.task-buttons button[aria-pressed="true"] {
+  background: var(--chrome);
+  box-shadow: inset 1px 1px 0 var(--chrome-dark);
+}
+.task-buttons {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+.task-buttons button {
+  max-width: 180px;
+  background: var(--panel-bg);
+}
+.task-buttons span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tray {
+  padding: 0 10px;
+  border-left: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.start-menu {
+  position: absolute;
+  bottom: calc(var(--taskbar-h) - 3px);
+  left: -4px;
+  display: flex;
+  min-width: 240px;
+  background: var(--panel-bg);
+}
+.start-menu-side {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 8px 4px;
+  background: var(--accent);
+  border-left: 1px solid var(--border);
+  font-size: 18px;
+}
+.start-menu ul {
+  flex: 1;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.start-menu li button,
+.start-menu li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 12px;
+  color: #000;
+  font: 15px var(--font-ui);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.start-menu li button:hover,
+.start-menu li button:focus-visible,
+.start-menu li a:hover,
+.start-menu li a:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+.start-menu .separator {
+  margin-top: 4px;
+  border-top: 1px solid var(--chrome-dark);
+}
+
+/* Boot */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d8d8d8;
+  background: #000;
+  font-family: var(--font-ui);
+}
+.boot-text {
+  width: min(560px, 90vw);
+  font-size: 18px;
+}
+.boot-text p {
+  margin: 0 0 10px;
+}
+.boot-splash {
+  text-align: center;
+  font-size: 22px;
+}
+.progress {
+  width: 220px;
+  height: 14px;
+  padding: 2px;
+  border: 1px solid #d8d8d8;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+.boot-skip {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+}
+
+/* Apps */
+.control-panel fieldset {
+  margin: 0 0 12px;
+  border: 1px solid var(--chrome-dark);
+}
+.control-panel legend {
+  font-family: var(--font-ui);
+}
+.control-panel label {
+  display: block;
+  padding: 3px 0;
+}
+.address-bar {
+  margin: -12px -16px 10px;
+  padding: 4px 8px;
+  font: 13px var(--font-body);
+  background: var(--chrome);
+  border-bottom: 1px solid var(--chrome-dark);
+}
+.address-bar span {
+  display: inline-block;
+  padding: 0 6px;
+  background: #fff;
+  border: 1px solid var(--chrome-dark);
+}
+.youtoob-logo {
+  margin: 0 0 8px;
+  font:
+    bold 26px Arial,
+    sans-serif;
+}
+.youtoob-logo span {
+  padding: 0 4px;
+  color: #fff;
+  background: #c00;
+  border-radius: 6px;
+}
+.youtoob-logo small {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--muted);
+}
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.video-grid button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  font: 13px var(--font-body);
+  text-align: left;
+  color: var(--link);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.video-grid img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+}
+.video-frame {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+}
+.video-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .desktop-icons ul {
+    flex-direction: row;
+    height: auto;
+    justify-content: center;
+  }
+  .task-buttons button {
+    max-width: 120px;
+  }
+}
