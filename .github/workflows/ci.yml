@@ -26,4 +26,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run size
+      - run: node scripts/privacy-scan.mjs dist src content public docs
+        env:
+          PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
       - run: npm audit --omit=dev --audit-level=high

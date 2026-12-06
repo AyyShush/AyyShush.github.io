@@ -9,8 +9,8 @@ import { Youtoob } from './Youtoob';
  * place content is mapped. Desktop-only apps use plain ids.
  */
 const DESKTOP_ONLY: Record<string, { title: string; icon: string; render: () => ReactNode }> = {
-  youtoob: { title: 'Youtoob', icon: '/icons/browser.png', render: () => <Youtoob /> },
-  control: { title: 'Control Panel', icon: '/icons/folder.png', render: () => <ControlPanel /> },
+  youtoob: { title: 'Youtoob', icon: '/icons/video.svg', render: () => <Youtoob /> },
+  control: { title: 'Control Panel', icon: '/icons/control.svg', render: () => <ControlPanel /> },
 };
 
 /** Launchers shown on the desktop and in the Start menu, in order, with their classic names. */
@@ -26,7 +26,7 @@ const LAUNCHERS: [id: string, label?: string][] = [
 
 /** Plain links shown as desktop shortcuts, as on the original desktop. */
 export const SHORTCUTS = [
-  { title: 'Itch.io', icon: '/icons/itch.png', href: 'https://ayyshush.itch.io/' },
+  { title: 'Itch.io', icon: '/icons/gamepad.svg', href: 'https://ayyshush.itch.io/' },
   { title: 'Instable.exe', icon: '/icons/instable.png', href: 'https://ayyshush.itch.io/instable' },
   { title: 'Escape.exe', icon: '/icons/escape.png', href: 'https://ayyshush.itch.io/escape' },
 ];
@@ -44,7 +44,7 @@ export function resolveWindow(id: string): (WinSpec & { render: () => ReactNode 
   const routeId = windowIdForPath(id);
   if (!routeId) return null;
   const r = findRoute(routeId);
-  return { id: routeId, title: r.title, icon: r.icon ?? '/icons/file.png', render: r.render };
+  return { id: routeId, title: r.title, icon: r.icon ?? '/icons/file.svg', render: r.render };
 }
 
 export const APPS: WinSpec[] = LAUNCHERS.map(([id, label]) => {

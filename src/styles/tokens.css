@@ -24,7 +24,7 @@
   --shadow: 11px 11px 3px -3px rgba(0, 0, 0, 0.49);
   --shadow-small: 5px 5px 2px -2px rgba(0, 0, 0, 0.45);
   --focus: #0050a8;
-  --wallpaper: url("/wallpapers/moon-flower.jpg");
+  --wallpaper: url("/wallpapers/bloom.jpg");
   --taskbar-h: 40px;
 
   --ok: #2e9e2e;
@@ -38,23 +38,23 @@
   --accent: #66ff66;
   --accent-strong: #2fbf2f;
   --panel-bg: #d9ffcc;
-  --wallpaper: url("/wallpapers/tulips.jpg");
+  --wallpaper: url("/wallpapers/martini.jpg");
 }
 [data-theme="poolside"] {
   --accent: #ff99cc;
   --accent-strong: #e0558f;
   --panel-bg: #ffd9e6;
-  --wallpaper: url("/wallpapers/radiance.jpg");
+  --wallpaper: url("/wallpapers/poolside.jpg");
 }
 [data-theme="poolsuite"] {
   --accent: #ffffcc;
   --accent-strong: #e0c040;
   --panel-bg: #fffff2;
-  --wallpaper: url("/wallpapers/crescent.jpg");
+  --wallpaper: url("/wallpapers/poolsuite.jpg");
 }
 [data-theme="pacific"] {
   --accent: #99ccff;
   --accent-strong: #4d94e0;
   --panel-bg: #d9ecff;
-  --wallpaper: url("/wallpapers/follow.jpg");
+  --wallpaper: url("/wallpapers/pacific.jpg");
 }

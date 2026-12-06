@@ -62,7 +62,7 @@ export function WebLayout({ route, children }: { route: PageRoute; children: Rea
       <footer className="web-footer taskbar-like">
         <p>
           © {profile.name}. Written and built by me. No trackers, no cookies.{' '}
-          <a href="/desktop/">Switch to the Desktop edition</a>
+          <a href="/rss.xml">RSS</a> · <a href="/desktop/">Switch to the Desktop edition</a>
         </p>
       </footer>
     </div>

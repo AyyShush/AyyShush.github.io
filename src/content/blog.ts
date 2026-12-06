@@ -8,7 +8,8 @@ const files = import.meta.glob<string>(['/content/blog/*.md', '!/content/blog/_*
   eager: true,
 });
 
-const showDrafts = import.meta.env.DEV;
+// Drafts show in dev and in preview builds (VITE_PREVIEW=1), never in production.
+const showDrafts = import.meta.env.DEV || import.meta.env.VITE_PREVIEW === '1';
 
 export const articles: Article[] = Object.entries(files)
   .map(([file, source]) => parseArticle(source, file))

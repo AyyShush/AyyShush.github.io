@@ -19,7 +19,7 @@ export interface PageRoute {
   noindex?: boolean;
 }
 
-const FILE = '/icons/file.png';
+const FILE = '/icons/file.svg';
 
 /** The single table of public pages. Prerendering, navigation and desktop deep links all read it. */
 export const routes: PageRoute[] = [
@@ -43,7 +43,7 @@ export const routes: PageRoute[] = [
     title: 'Projects',
     description: 'Case studies and a catalogue of systems, bots, web projects and games.',
     nav: 'Projects',
-    icon: '/icons/folder.png',
+    icon: '/icons/folder.svg',
     render: () => <ProjectListView />,
   },
   ...projects.map((p) => ({
@@ -74,7 +74,7 @@ export const routes: PageRoute[] = [
     description:
       'How my homelab and monitoring fit together, and the public status of my services.',
     nav: 'Infrastructure',
-    icon: '/icons/browser.png',
+    icon: '/icons/computer.svg',
     render: () => <InfraView />,
   },
   {
@@ -82,7 +82,7 @@ export const routes: PageRoute[] = [
     title: 'Work with me',
     description: 'Independent development, troubleshooting and consulting.',
     nav: 'Work with me',
-    icon: '/icons/messenger.png',
+    icon: '/icons/messenger.svg',
     render: () => <ContactView />,
   },
 ];

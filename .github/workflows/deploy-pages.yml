@@ -1,0 +1,62 @@
+# Production deployment to GitHub Pages.
+#
+# NOT ACTIVE: it only runs when started by hand, only from master, and only after a person
+# approves the "github-pages" environment. It also does nothing useful until the Pages source
+# (Settings > Pages) is switched from "Deploy from a branch" to "GitHub Actions".
+# Do not add push triggers without Aayush's approval.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # TODO before release: pin all actions to reviewed commit SHAs.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          # Public values only. Set them as repository variables once approved.
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_CONTACT_FORM_URL: ${{ vars.VITE_CONTACT_FORM_URL }}
+          VITE_LINKEDIN_URL: ${{ vars.VITE_LINKEDIN_URL }}
+          VITE_CV_URL: ${{ vars.VITE_CV_URL }}
+          VITE_AVAILABILITY: ${{ vars.VITE_AVAILABILITY }}
+          VITE_STATUS_URL: ${{ vars.VITE_STATUS_URL }}
+      - run: npm run size
+      - run: node scripts/privacy-scan.mjs dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

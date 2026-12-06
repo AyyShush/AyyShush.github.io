@@ -1,5 +1,6 @@
 import { AppLink } from '../components/AppLink';
 import { ProjectBadges } from '../components/Badges';
+import { FlowDiagram } from '../components/FlowDiagram';
 import {
   articleHref,
   articles,
@@ -78,6 +79,25 @@ export function ProjectView({ project }: { project: Project }) {
         <dt>Category</dt>
         <dd>{categoryLabels[project.category]}</dd>
       </dl>
+      {project.highlights && (
+        <section>
+          <h3>Highlights</h3>
+          <ul>
+            {project.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {project.architecture && (
+        <section>
+          <h3>Architecture</h3>
+          <FlowDiagram
+            label={`${project.title} architecture`}
+            steps={project.architecture.map((name) => ({ name }))}
+          />
+        </section>
+      )}
       {project.sections.map((s) => (
         <section key={s.heading}>
           <h3>{s.heading}</h3>

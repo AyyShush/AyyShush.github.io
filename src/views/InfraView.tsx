@@ -1,14 +1,15 @@
 import { AppLink } from '../components/AppLink';
+import { FlowDiagram } from '../components/FlowDiagram';
 import { StatusGadget } from '../components/StatusGadget';
 import { projectHref } from '../content';
 
 const LAYERS = [
-  { name: 'Linux compute nodes and application exporters', state: 'running' },
-  { name: 'Prometheus', state: 'running' },
-  { name: 'Observatory (.NET API)', state: 'running' },
-  { name: 'Private allowlisted publisher', state: 'planned' },
-  { name: 'Cached public JSON', state: 'planned' },
-  { name: 'Nostalgia OS Web and Desktop', state: 'this site' },
+  { name: 'Linux compute nodes and application exporters', tag: 'running' },
+  { name: 'Prometheus', tag: 'running' },
+  { name: 'Observatory (.NET API)', tag: 'running' },
+  { name: 'Private allowlisted publisher', tag: 'planned' },
+  { name: 'Cached public JSON', tag: 'planned' },
+  { name: 'Nostalgia OS Web and Desktop', tag: 'this site' },
 ];
 
 export function InfraView() {
@@ -18,14 +19,7 @@ export function InfraView() {
         My projects run on a small private homelab that I build, monitor and maintain myself.
       </p>
       <h3>How monitoring flows</h3>
-      <ol className="flow" aria-label="Monitoring data flow, from servers to this website">
-        {LAYERS.map((l) => (
-          <li key={l.name}>
-            <span>{l.name}</span>{' '}
-            <span className={`badge badge-${l.state.replace(' ', '-')}`}>{l.state}</span>
-          </li>
-        ))}
-      </ol>
+      <FlowDiagram label="Monitoring data flow, from servers to this website" steps={LAYERS} />
       <h3>Principles</h3>
       <ul>
         <li>

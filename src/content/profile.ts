@@ -1,3 +1,4 @@
+import { availability, contactChannels, cvHref } from './contact';
 import type { Experience, Profile, Service } from './types';
 
 const GITHUB = 'https://github.com/AyyShush';
@@ -9,6 +10,7 @@ export const profile: Profile = {
   summary: [
     'I work across C# and Unity multiplayer, .NET back ends, AWS and the Linux infrastructure my own projects run on.',
     'I like owning a problem end to end: the original idea, the design, the build, deployment, and the debugging when it breaks.',
+    'I use AI coding assistants as a pair programmer. Design decisions, review, testing, deployment and debugging stay with me.',
   ],
   strengths: [
     'C# and Unity multiplayer networking',
@@ -24,9 +26,9 @@ export const profile: Profile = {
     { label: 'Itch.io', href: 'https://ayyshush.itch.io/' },
     { label: 'YouTube', href: 'https://www.youtube.com/@frostymart' },
   ],
-  cvHref: null,
-  contactHref: null,
-  availability: 'Open to engineering roles. Freelance and consulting availability to be confirmed.',
+  cvHref,
+  contactHref: contactChannels[0]?.href ?? null,
+  availability,
 };
 
 export const experience: Experience[] = [

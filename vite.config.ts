@@ -4,12 +4,29 @@ import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { fillPage } from './scripts/page.mjs';
 
+const devStatus = (generatedAt: Date) => ({
+  schemaVersion: 1,
+  generatedAt: generatedAt.toISOString(),
+  services: [
+    { id: 'website', state: 'operational', availability: null },
+    { id: 'society', state: 'degraded', availability: null },
+    { id: 'vicewave', state: 'unknown', availability: null },
+  ],
+});
+
 /** In dev, server-render Web edition pages the same way the build prerenders them. */
 const webDevSsr = (): Plugin => ({
   name: 'web-dev-ssr',
   configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
       const path = (req.url ?? '/').split(/[?#]/)[0];
+      // Development-only status fixtures. Never part of a build.
+      const fixture = /^\/__dev\/status(-stale)?\.json$/.exec(path);
+      if (fixture) {
+        const age = fixture[1] ? 60 * 60_000 : 30_000;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify(devStatus(new Date(Date.now() - age))));
+      }
       const isPage =
         req.headers.accept?.includes('text/html') &&
         !path.startsWith('/desktop') &&

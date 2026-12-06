@@ -1,5 +1,6 @@
 import { safeHref } from '../lib/url';
 import { articles } from './blog';
+import { contactChannels, cvHref } from './contact';
 import { experience, services } from './profile';
 import { projects } from './projects';
 import { SLUG } from './urls';
@@ -37,5 +38,13 @@ export function validateContent(): string[] {
     for (const id of a.projectIds)
       if (!slugs.has(id)) errors.push(`Article "${a.slug}" cites unknown project "${id}"`);
   }
+  for (const c of contactChannels) {
+    const ok = c.href.startsWith('mailto:')
+      ? /^mailto:[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(c.href)
+      : c.href.startsWith('https://');
+    if (!ok || !safeHref(c.href))
+      errors.push(`Contact "${c.label}" is not a valid https or email link: ${c.href}`);
+  }
+  if (cvHref && !safeHref(cvHref)) errors.push(`CV link is not a safe URL: ${cvHref}`);
   return errors;
 }

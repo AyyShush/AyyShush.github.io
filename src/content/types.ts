@@ -49,6 +49,10 @@ export interface Project {
   /** false shows an "unconfirmed" badge until Aayush signs off the wording. */
   confirmed: boolean;
   links: ExternalLink[];
+  /** Verified results, each traceable to the source repository or a recorded check. */
+  highlights?: string[];
+  /** Logical architecture, top to bottom. Generic names only: no hosts, ports or paths. */
+  architecture?: string[];
   sections: ProjectSection[];
   icon?: string;
 }

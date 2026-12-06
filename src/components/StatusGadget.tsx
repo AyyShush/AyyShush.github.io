@@ -64,6 +64,9 @@ function LiveStatus() {
               </li>
             ))}
           </ul>
+          {import.meta.env.DEV && (
+            <p className="status-stale">Development sample data, not real readings.</p>
+          )}
           <p className="muted">Last updated {fmt(view.snapshot.generatedAt)}</p>
         </>
       )}

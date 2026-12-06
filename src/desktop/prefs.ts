@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
 export const THEMES = [
-  { id: 'default', label: 'Moon Flower (default)' },
+  { id: 'default', label: 'Bloom (default)' },
   { id: 'poolside', label: 'Poolside' },
   { id: 'pacific', label: 'Pacific Breeze' },
   { id: 'martini', label: 'Martini Picnic' },
