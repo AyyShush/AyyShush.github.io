@@ -41,25 +41,27 @@ export function WebLayout({ route, children }: { route: PageRoute; children: Rea
           </ul>
         </nav>
       </header>
-      <div className="web-columns">
+      <div className={route.path === '/' ? 'web-columns web-home' : 'web-columns'}>
         <main id="main" className="web-main" tabIndex={-1}>
           {route.path !== '/' && <h1 className="page-title">{route.title}</h1>}
           {children}
         </main>
-        <aside className="web-sidebar" aria-label="System">
-          <Panel title="System status" id="status">
-            <StatusGadget />
-          </Panel>
-          <Panel title="Elsewhere" id="elsewhere">
-            <ul className="link-list">
-              {profile.links.map((l) => (
-                <li key={l.href}>
-                  <AppLink href={l.href}>{l.label}</AppLink>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </aside>
+        {route.path !== '/' && (
+          <aside className="web-sidebar" aria-label="System">
+            <Panel title="System status" id="status">
+              <StatusGadget />
+            </Panel>
+            <Panel title="Elsewhere" id="elsewhere">
+              <ul className="link-list">
+                {profile.links.map((l) => (
+                  <li key={l.href}>
+                    <AppLink href={l.href}>{l.label}</AppLink>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          </aside>
+        )}
       </div>
       <footer className="web-footer taskbar-like">
         <p>

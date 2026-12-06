@@ -5,7 +5,6 @@ import { ArticleView, BlogListView } from '../views/BlogViews';
 import { ContactView } from '../views/ContactView';
 import { InfraView } from '../views/InfraView';
 import { ProjectListView, ProjectView } from '../views/ProjectViews';
-import { HomePage } from '../web/HomePage';
 
 export interface PageRoute {
   path: string;
@@ -28,7 +27,9 @@ export const routes: PageRoute[] = [
     title: `${profile.name}: software engineer`,
     description: `${profile.name}, ${profile.role.toLowerCase()}. ${profile.headline}`,
     nav: 'Home',
-    render: () => <HomePage />,
+    // The home page is the Web edition's narrative (App renders HomePage); the desktop has no
+    // window for it, so its bundle never includes it.
+    render: () => null,
   },
   {
     path: '/about/',

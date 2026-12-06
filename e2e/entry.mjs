@@ -73,6 +73,30 @@ const playing = (p) =>
     (await p.locator('#main #hero-name').count()) === 1 &&
       (await p.locator('#bios + .web').count()) === 1,
   );
+  const ids = [
+    'intro',
+    'experience',
+    'projects',
+    'ecosystem',
+    'journey',
+    'archive',
+    'evidence',
+    'media',
+    'work',
+  ];
+  const found = await p.evaluate((list) => list.filter((id) => document.getElementById(id)), ids);
+  check(
+    'no-JS root: every narrative chapter is server-rendered',
+    found.length === ids.length,
+    found.join(),
+  );
+  check(
+    'no-JS root: no horizontal overflow at 390 px',
+    await (async () => {
+      await p.setViewportSize({ width: 390, height: 844 });
+      return p.evaluate(() => document.documentElement.scrollWidth <= 390);
+    })(),
+  );
   for (const path of ['/projects/', '/about/', '/contact/', '/blog/']) {
     const r = await p.goto(`${BASE}${path}`);
     const html = await r.text();

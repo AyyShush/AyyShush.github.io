@@ -79,6 +79,13 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] Shared retro primitives: one dialog push button, tabs and group boxes.
 - [ ] Task Manager and desktop gadgets (with the Observatory batch).
 
+## Phase 9: Web narrative (spec 04, batch 4)
+
+- [x] Home is a full-width narrative below the BIOS: intro, experience, featured spotlight, living ecosystem, journey, full archive table, technology-to-evidence map, DevBlog and videos, work with me. Sticky chapter nav; no sidebar on the home page.
+- [x] Motion: CSS scroll-driven reveal only where supported and only without reduced motion; content never hidden without it.
+- [x] All chapters are server-rendered and work without JavaScript; no horizontal overflow at 390 px.
+- [ ] Education, dated journey, media inventory and wider archive need owner-verified facts (see the private evidence ledger and blocker list).
+
 ## Tests run (latest batch)
 
 - `npx vitest run`: 66 passed (native app routing, file system, address allowlist, boot state machine, hand-off, sound lifecycle, desktop mapping, apps, earlier suites).

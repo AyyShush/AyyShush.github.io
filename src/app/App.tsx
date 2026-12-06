@@ -1,4 +1,5 @@
 import { RootBoot } from '../boot/RootBoot';
+import { HomePage } from '../web/HomePage';
 import { WebLayout } from '../web/WebLayout';
 import type { PageRoute } from './routes';
 
@@ -11,7 +12,7 @@ export function App({ route }: { route: PageRoute }) {
           <RootBoot />
         </div>
       )}
-      <WebLayout route={route}>{route.render()}</WebLayout>
+      <WebLayout route={route}>{route.path === '/' ? <HomePage /> : route.render()}</WebLayout>
     </>
   );
 }
