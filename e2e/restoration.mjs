@@ -408,10 +408,19 @@ async function newPage(opts = {}) {
   await r.goto(`${BASE}/desktop/`);
   await r.click('text=[1] Classic boot');
   await r.waitForSelector('.typewriter');
-  check(
-    'reduced motion: classic prints whole command blocks, no typing',
-    (await r.textContent('.typewriter')).includes('[DISK LOADED SUCCESSFULLY]'),
-  );
+  // Whole blocks appear after the POST screen; typing them would take many seconds.
+  const printed = await r
+    .waitForFunction(
+      () =>
+        document.querySelector('.typewriter')?.textContent.includes('[DISK LOADED SUCCESSFULLY]'),
+      null,
+      { timeout: 4000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+  check('reduced motion: classic prints whole command blocks, no typing', printed);
   await r.context().close();
 }
 
