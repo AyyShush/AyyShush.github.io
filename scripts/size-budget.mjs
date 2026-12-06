@@ -1,23 +1,34 @@
-// Fails CI if the shipped JavaScript or CSS grows past the budget (gzip sizes, in KB).
-import { readdir, readFile } from 'node:fs/promises';
+// Fails CI if an entry's JavaScript or CSS grows past its budget (gzip sizes, in KB).
+// Each HTML entry is measured with everything it loads (scripts, preloaded chunks, styles), so
+// shared chunks count against every entry that uses them. Images, audio and fonts are not
+// counted: they are lazy, cacheable static assets reviewed in docs/ASSETS.md.
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-// The Web edition ships no JS; this budget covers the Desktop edition (React included).
-const BUDGET_KB = { js: 90, css: 8 };
-const dir = 'dist/assets';
-const totals = { js: 0, css: 0 };
-
-for (const f of await readdir(dir)) {
-  const kb = gzipSync(await readFile(join(dir, f))).length / 1024;
-  if (f.endsWith('.css')) totals.css += kb;
-  else if (f.endsWith('.js')) totals.js += kb;
-}
+const BUDGETS = {
+  // The Web edition ships no JavaScript at all.
+  'index.html': { js: 0, css: 8 },
+  // React, the shared content model and the restored original apps.
+  'desktop/index.html': { js: 100, css: 9 },
+  // The archived OldPortfolio.exe adventure (React + content, no window manager).
+  'oldportfolio/index.html': { js: 90, css: 6 },
+};
 
 let failed = false;
-for (const [k, kb] of Object.entries(totals)) {
-  const ok = kb <= BUDGET_KB[k];
-  failed ||= !ok;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${k}: ${kb.toFixed(1)} KB gzip (budget ${BUDGET_KB[k]} KB)`);
+for (const [entry, budget] of Object.entries(BUDGETS)) {
+  const html = await readFile(join('dist', entry), 'utf8');
+  const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(js|css))"/g)];
+  const totals = { js: 0, css: 0 };
+  for (const [, path, kind] of new Map(assets.map((m) => [m[1], m])).values()) {
+    totals[kind] += gzipSync(await readFile(join('dist', path))).length / 1024;
+  }
+  for (const kind of ['js', 'css']) {
+    const ok = totals[kind] <= budget[kind];
+    failed ||= !ok;
+    console.log(
+      `${ok ? 'ok  ' : 'FAIL'} ${entry} ${kind}: ${totals[kind].toFixed(1)} KB gzip (budget ${budget[kind]} KB)`,
+    );
+  }
 }
 process.exit(failed ? 1 : 0);

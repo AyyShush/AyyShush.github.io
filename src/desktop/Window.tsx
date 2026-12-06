@@ -71,7 +71,7 @@ export function Window({ win, active, mobile, dispatch, children }: Props) {
 
   return (
     <section
-      className={`os-window window${active ? ' active' : ''}${fixed ? ' fixed' : ''}`}
+      className={`os-window draggable app-${win.id.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'x'}${active ? ' active' : ''}${fixed ? ' fixed' : ''}`}
       style={style}
       aria-labelledby={titleId}
       hidden={win.minimised || (mobile && !active)}
@@ -90,9 +90,10 @@ export function Window({ win, active, mobile, dispatch, children }: Props) {
         onKeyDown={onTitleKey}
         tabIndex={fixed ? -1 : 0}
       >
-        <img src={win.icon} alt="" width={16} height={16} />
-        <h2 id={titleId}>{win.title}</h2>
-        <div className="title-controls">
+        <h2 id={titleId} className="title-bar-text">
+          {win.title}
+        </h2>
+        <div className="title-bar-controls">
           <button
             type="button"
             aria-label={`Minimise ${win.title}`}
@@ -111,6 +112,7 @@ export function Window({ win, active, mobile, dispatch, children }: Props) {
           )}
           <button
             type="button"
+            className="close-btn"
             aria-label={`Close ${win.title}`}
             onClick={() => dispatch({ type: 'close', id: win.id })}
           >

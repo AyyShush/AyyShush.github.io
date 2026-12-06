@@ -4,6 +4,9 @@ export interface WinSpec {
   id: string;
   title: string;
   icon: string;
+  /** Preferred size, clamped to the viewport. */
+  w?: number;
+  h?: number;
 }
 
 export interface Win extends WinSpec {
@@ -34,7 +37,7 @@ export type WmAction =
   | { type: 'resize'; id: string; w: number; h: number }
   | { type: 'viewport'; viewport: Viewport };
 
-export const TASKBAR_H = 40;
+export const TASKBAR_H = 37;
 export const MIN_W = 280;
 export const MIN_H = 180;
 const GRAB = 80; // px of title bar that must stay on screen
@@ -70,11 +73,13 @@ export function reducer(s: WmState, a: WmAction): WmState {
     case 'open': {
       if (s.windows.some((w) => w.id === a.spec.id)) return raise(s, a.spec.id);
       const n = s.windows.length % 8;
-      const w = Math.min(720, s.viewport.width - 40);
-      const h = Math.min(520, s.viewport.height - TASKBAR_H - 40);
+      const w = Math.round(Math.min(a.spec.w ?? 720, s.viewport.width - 40));
+      const h = Math.round(Math.min(a.spec.h ?? 520, s.viewport.height - TASKBAR_H - 40));
       const win = clamp(
         {
-          ...a.spec,
+          id: a.spec.id,
+          title: a.spec.title,
+          icon: a.spec.icon,
           x: 230 + n * 28,
           y: 24 + n * 28,
           w,

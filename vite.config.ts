@@ -30,6 +30,7 @@ const webDevSsr = (): Plugin => ({
       const isPage =
         req.headers.accept?.includes('text/html') &&
         !path.startsWith('/desktop') &&
+        !path.startsWith('/oldportfolio') &&
         !/\.\w+$/.test(path);
       if (!isPage) return next();
       try {
@@ -59,7 +60,13 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), webDevSsr(), statusCsp(loadEnv(mode, process.cwd(), 'VITE_').VITE_STATUS_URL)],
   build: {
     assetsInlineLimit: 0,
-    rollupOptions: { input: { web: 'index.html', desktop: 'desktop/index.html' } },
+    rollupOptions: {
+      input: {
+        web: 'index.html',
+        desktop: 'desktop/index.html',
+        oldportfolio: 'oldportfolio/index.html',
+      },
+    },
   },
   test: { include: ['src/**/*.test.{ts,tsx}'] },
 }));

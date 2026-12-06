@@ -1,10 +1,28 @@
-import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { AppLink, NavigateContext } from '../components/AppLink';
-import { OsMark } from '../components/OsMark';
+import {
+  type CSSProperties,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { NavigateContext } from '../components/AppLink';
 import { load, save } from '../lib/storage';
-import { APPS, resolveWindow, SHORTCUTS, windowIdForPath } from './apps';
+import {
+  EXTRA_ICONS,
+  type Launcher,
+  ORIGINAL_ICONS,
+  resolveWindow,
+  START_ITEMS,
+  windowIdForPath,
+} from './apps';
 import { Boot } from './Boot';
+import { iconHandlers } from './iconHandlers';
 import { BOOT_STYLES, type BootStyle, PrefsContext, THEME_IDS, type ThemeId } from './prefs';
+import { Sound } from './sound';
 import { Window } from './Window';
 import { initialState, reducer, topWindow } from './windows';
 import '../styles/desktop.css';
@@ -23,11 +41,6 @@ function useMedia(query: string) {
   return match;
 }
 
-const shouldBoot = (style: BootStyle) =>
-  style !== 'off' &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-  load(BOOT_SEEN, ['1'], '' as '1', true) !== '1';
-
 const pathFromHash = () => {
   try {
     return decodeURIComponent(window.location.hash.slice(1)) || null;
@@ -36,32 +49,61 @@ const pathFromHash = () => {
   }
 };
 
+type Stage = 'choose' | BootStyle | null;
+
+/** Deep links skip the boot so recruiter content is never gated; so does a repeat visit. */
+const initialStage = (): Stage =>
+  windowIdForPath(pathFromHash() ?? '') || load(BOOT_SEEN, ['1'], '' as '1', true) === '1'
+    ? null
+    : 'choose';
+
 export default function Desktop() {
   const [state, dispatch] = useReducer(reducer, viewport(), initialState);
   const mobile = useMedia('(max-width: 767px)');
+  const reducedMotion = useMedia('(prefers-reduced-motion: reduce)');
+  const sound = useMemo(() => new Sound(), []);
+  const soundOn = useSyncExternalStore(
+    (fn) => sound.subscribe(fn),
+    () => sound.enabled,
+  );
   const [theme, setThemeState] = useState<ThemeId>(() => load('nos.theme', THEME_IDS, 'default'));
   const [boot, setBootState] = useState<BootStyle>(() => load('nos.boot', BOOT_STYLES, 'classic'));
-  const [booting, setBooting] = useState(() => shouldBoot(boot));
+  const [stage, setStage] = useState<Stage>(initialStage);
   const [startOpen, setStartOpen] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const startRef = useRef<HTMLDivElement>(null);
 
   // Opening a routed window writes its path to the hash. The hash listener is idempotent, so
   // back/forward and deep links (/desktop/#/projects/observatory/) take the same path.
   const open = useCallback((id: string) => {
-    const target = resolveWindow(id);
-    if (!target) return false;
-    dispatch({ type: 'open', spec: { id: target.id, title: target.title, icon: target.icon } });
+    const t = resolveWindow(id);
+    if (!t) return false;
+    const vp = viewport();
+    const size = t.size?.(vp.width, vp.height);
+    dispatch({ type: 'open', spec: { id: t.id, title: t.title, icon: t.icon, ...size } });
     setStartOpen(false);
-    if (target.id.startsWith('/') && pathFromHash() !== target.id) window.location.hash = target.id;
+    setMenu(null);
+    if (t.id.startsWith('/') && pathFromHash() !== t.id) window.location.hash = t.id;
     return true;
   }, []);
+  const close = useCallback((id: string) => dispatch({ type: 'close', id }), []);
+
+  const launch = useCallback(
+    (l: Launcher) => {
+      if (l.launch.kind === 'window') open(l.launch.id);
+      else if (l.launch.newTab) window.open(l.launch.href, '_blank', 'noopener');
+      else window.location.href = l.launch.href;
+    },
+    [open],
+  );
 
   useEffect(() => {
     const fromHash = () => {
       const id = windowIdForPath(pathFromHash() ?? '');
       if (id) open(id);
     };
-    open(windowIdForPath(pathFromHash() ?? '') ?? '/about/');
+    fromHash();
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
   }, [open]);
@@ -73,9 +115,20 @@ export default function Desktop() {
   }, []);
 
   useEffect(() => {
-    if (theme === 'default') delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  // Any click or key press counts as the gesture browsers require before audio may play.
+  useEffect(() => {
+    const unlock = () => sound.unlock();
+    window.addEventListener('pointerdown', unlock, { capture: true });
+    window.addEventListener('keydown', unlock, { capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock, { capture: true });
+      window.removeEventListener('keydown', unlock, { capture: true });
+      sound.stop();
+    };
+  }, [sound]);
 
   // Close the Start menu on Escape or an outside click.
   useEffect(() => {
@@ -91,7 +144,7 @@ export default function Desktop() {
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('pointerdown', onDown);
-    startRef.current?.querySelector<HTMLElement>('.start-menu a, .start-menu button')?.focus();
+    startRef.current?.querySelector<HTMLElement>('.start-menu button')?.focus();
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('pointerdown', onDown);
@@ -99,7 +152,7 @@ export default function Desktop() {
   }, [startOpen]);
 
   const finishBoot = useCallback(() => {
-    setBooting(false);
+    setStage(null);
     save(BOOT_SEEN, '1', true);
   }, []);
 
@@ -107,6 +160,9 @@ export default function Desktop() {
     () => ({
       theme,
       boot,
+      sound,
+      open,
+      close,
       setTheme: (t: ThemeId) => {
         setThemeState(t);
         save('nos.theme', t);
@@ -115,50 +171,95 @@ export default function Desktop() {
         setBootState(b);
         save('nos.boot', b);
       },
-      replayBoot: () => setBooting(true),
+      replayBoot: () => {
+        sound.stop();
+        setStage(boot);
+      },
     }),
-    [theme, boot],
+    [theme, boot, sound, open, close],
   );
 
   const navigate = useCallback((href: string) => open(windowIdForPath(href) ?? ''), [open]);
 
+  // Desktop-only context menu: right-click, long-press or Shift+F10 on the desktop itself.
+  // Windows, the taskbar and text keep the browser's own menu.
+  const onDesktopContext = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('.os-window, .taskbar, input, textarea, a')) return;
+    e.preventDefault();
+    setStartOpen(false);
+    setMenu({ x: e.clientX, y: e.clientY });
+  };
+  const onDesktopKey = (e: React.KeyboardEvent) => {
+    if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
+      if ((e.target as HTMLElement).closest('.os-window, .taskbar')) return;
+      e.preventDefault();
+      const r = (e.target as HTMLElement).getBoundingClientRect();
+      setMenu({ x: r.left + 20, y: r.top + 20 });
+    }
+  };
+  const longPress = useRef<number>(0);
+  const onDesktopPointerDown = (e: React.PointerEvent) => {
+    if (menu && !(e.target as HTMLElement).closest('.context-menu')) setMenu(null);
+    if ((e.target as HTMLElement).closest('.icon')) return;
+    setSelected(null);
+    if (e.pointerType !== 'touch' || (e.target as HTMLElement).closest('.os-window')) return;
+    const { clientX: x, clientY: y } = e;
+    longPress.current = window.setTimeout(() => setMenu({ x, y }), 550);
+  };
+  const cancelLongPress = () => clearTimeout(longPress.current);
+
   const top = topWindow(state);
+  const icon = (l: Launcher) => (
+    <li key={l.label}>
+      <button
+        type="button"
+        className={`icon${selected === l.label ? ' selected' : ''}`}
+        {...iconHandlers(
+          () => launch(l),
+          () => setSelected((s) => (s === l.label ? null : l.label)),
+        )}
+      >
+        <img src={l.icon} alt="" width={64} height={64} />
+        <span className="icon-text">{l.label}</span>
+      </button>
+    </li>
+  );
 
   return (
     <PrefsContext.Provider value={prefs}>
       <NavigateContext.Provider value={navigate}>
-        {booting && boot !== 'off' && <Boot style={boot} onDone={finishBoot} />}
-        <div className="os" inert={booting}>
+        {stage && (
+          <Boot
+            start={stage}
+            sound={sound}
+            reducedMotion={reducedMotion}
+            onChoose={prefs.setBoot}
+            onDone={finishBoot}
+          />
+        )}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: desktop surface; the menu also opens with Shift+F10 */}
+        <div
+          className="os"
+          inert={stage !== null}
+          onContextMenu={onDesktopContext}
+          onKeyDown={onDesktopKey}
+          onPointerDown={onDesktopPointerDown}
+          onPointerUp={cancelLongPress}
+          onPointerMove={cancelLongPress}
+          onPointerCancel={cancelLongPress}
+        >
           <a className="skip-link" href="/">
             Switch to the Web edition
           </a>
           <h1 className="visually-hidden">Nostalgia OS desktop: Aayush Shukla's portfolio</h1>
-          <nav className="desktop-icons" aria-label="Desktop">
+          <nav className="desktop" aria-label="Desktop">
             <ul>
-              {APPS.map((app) => (
-                <li key={app.id}>
-                  <button type="button" className="desktop-icon" onClick={() => open(app.id)}>
-                    <img src={app.icon} alt="" width={48} height={48} />
-                    <span>{app.title}</span>
-                  </button>
-                </li>
-              ))}
-              {SHORTCUTS.map((s) => (
-                <li key={s.href}>
-                  <AppLink className="desktop-icon" href={s.href}>
-                    <img src={s.icon} alt="" width={48} height={48} />
-                    <span>{s.title}</span>
-                  </AppLink>
-                </li>
-              ))}
-              <li>
-                <a className="desktop-icon" href="/">
-                  <OsMark size={48} />
-                  <span>Web edition</span>
-                </a>
-              </li>
+              {ORIGINAL_ICONS.map(icon)}
+              {EXTRA_ICONS.map(icon)}
             </ul>
           </nav>
+
+          {menu && <ContextMenu at={menu} open={open} onClose={() => setMenu(null)} />}
 
           {state.windows.map((w) => (
             <Window
@@ -172,35 +273,31 @@ export default function Desktop() {
             </Window>
           ))}
 
-          <footer className="os-taskbar">
+          <footer className="taskbar">
             <div className="start" ref={startRef}>
               <button
                 type="button"
-                className="start-button"
+                className={`start-button${startOpen ? ' selected' : ''}`}
                 aria-expanded={startOpen}
-                aria-controls="start-menu"
+                aria-controls="startMenu"
                 onClick={() => setStartOpen((o) => !o)}
               >
-                <OsMark /> Start
+                <img className="start-button-icon" src="/icons/start-logo.png" alt="" />
+                <span className="start-button-text">Start</span>
               </button>
               {startOpen && (
-                <div className="start-menu window" id="start-menu">
-                  <div className="start-menu-side" aria-hidden="true">
-                    Nostalgia OS
+                <div className="start-menu" id="startMenu">
+                  <div className="start-menu-side-panel" aria-hidden="true">
+                    <div className="start-menu-header">Nostalgia OS</div>
                   </div>
-                  <ul>
-                    {APPS.map((app) => (
-                      <li key={app.id}>
-                        <button type="button" onClick={() => open(app.id)}>
-                          <img src={app.icon} alt="" width={24} height={24} /> {app.title}
+                  <ul className="start-menu-items">
+                    {[...START_ITEMS, ...EXTRA_ICONS].map((l) => (
+                      <li key={l.label}>
+                        <button type="button" onClick={() => launch(l)}>
+                          <img src={l.icon} alt="" /> {l.label}
                         </button>
                       </li>
                     ))}
-                    <li className="separator">
-                      <a href="/">
-                        <OsMark size={24} /> Web edition
-                      </a>
-                    </li>
                   </ul>
                 </div>
               )}
@@ -226,7 +323,27 @@ export default function Desktop() {
                 );
               })}
             </ul>
-            <Clock />
+            <div className="taskbar-notification-area">
+              <button
+                type="button"
+                className="mute-button"
+                aria-pressed={!soundOn}
+                aria-label={soundOn ? 'Mute sound' : 'Turn sound on'}
+                onClick={() => {
+                  sound.unlock();
+                  sound.setEnabled(!soundOn);
+                  if (!soundOn) sound.startAmbient();
+                }}
+              >
+                <img
+                  src={soundOn ? '/icons/speaker-rays.png' : '/icons/speaker-muted.png'}
+                  alt=""
+                  width={16}
+                  height={16}
+                />
+              </button>
+              <Clock />
+            </div>
           </footer>
         </div>
       </NavigateContext.Provider>
@@ -239,20 +356,79 @@ const WindowContent = memo(function WindowContent({ id }: { id: string }) {
   return <>{resolveWindow(id)?.render()}</>;
 });
 
+const MENU = [
+  { id: 'about', label: 'About' },
+  { id: 'themes', label: 'Themes' },
+  { id: 'format', label: 'Format C:\\>', danger: true },
+];
+
+function ContextMenu({
+  at,
+  open,
+  onClose,
+}: {
+  at: { x: number; y: number };
+  open: (id: string) => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector('button')?.focus();
+  }, []);
+  const style: CSSProperties = {
+    left: Math.min(at.x, window.innerWidth - 160),
+    top: Math.min(at.y, window.innerHeight - 140),
+  };
+  return (
+    <div className="context-menu" style={style}>
+      <div
+        role="menu"
+        aria-label="Desktop"
+        ref={ref}
+        onKeyDown={(e) => {
+          const items = [...(ref.current?.querySelectorAll('button') ?? [])];
+          const i = items.indexOf(document.activeElement as HTMLButtonElement);
+          if (e.key === 'Escape' || e.key === 'Tab') {
+            e.preventDefault();
+            onClose();
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const d = e.key === 'ArrowDown' ? 1 : -1;
+            items[(i + d + items.length) % items.length]?.focus();
+          }
+        }}
+      >
+        {MENU.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="menuitem"
+            className={m.danger ? 'danger' : undefined}
+            onClick={() => open(m.id)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Clock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 15_000);
+    const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
+  // Same formats as the original taskbar: "11:34 AM" over "Sunday, December 6".
   return (
-    <div className="tray">
-      <time
-        dateTime={now.toISOString()}
-        title={now.toLocaleDateString('en-GB', { dateStyle: 'full' })}
-      >
-        {now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+    <div className="clock-calendar-container">
+      <time className="clock" dateTime={now.toISOString()}>
+        {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
       </time>
+      <div className="calendar">
+        {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+      </div>
     </div>
   );
 }

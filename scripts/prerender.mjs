@@ -44,6 +44,16 @@ const AI_CRAWLERS = [
 ];
 const sitemapPaths = [...routes.map((r) => r.path), '/desktop/'];
 
+// Pages of the original site keep working: each old URL forwards to its new home (no script).
+export const REDIRECTS = {
+  'indexold.html': '/oldportfolio/',
+  'indexcontent.html': '/oldportfolio/',
+  'youtoobhome.html': '/desktop/#youtoob',
+  'youtoobvideo.html': '/desktop/#youtoob',
+};
+const redirectPage = (to) =>
+  `<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'"><meta http-equiv="refresh" content="0; url=${to}"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}${to.split('#')[0]}"><title>Moved</title></head><body><p>This page has moved to <a href="${to}">${to}</a>.</p></body></html>\n`;
+
 const xml = (v) => v.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const feedItems = articles
   .filter((a) => a.published)
@@ -57,6 +67,7 @@ await Promise.all([
   ...(feedItems.length ? [writeFile(join(dist, 'rss.xml'), rss)] : []),
   ...routes.map((r) => writePage(join(dist, r.path, 'index.html'), r)),
   writePage(join(dist, '404.html'), NOT_FOUND),
+  ...Object.entries(REDIRECTS).map(([from, to]) => writeFile(join(dist, from), redirectPage(to))),
   writeFile(
     join(dist, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths

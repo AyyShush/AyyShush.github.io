@@ -1,29 +1,25 @@
-import { BOOT_STYLES, type BootStyle, THEMES, type ThemeId, usePrefs } from './prefs';
+import { useSyncExternalStore } from 'react';
+import { BOOT_STYLES, type BootStyle, usePrefs } from './prefs';
 
 const BOOT_LABELS: Record<BootStyle, string> = {
-  classic: 'Classic (BIOS typewriter)',
-  quick: 'Quick splash',
-  off: 'Off: go straight to the desktop',
+  classic: 'Classic: the original BIOS sequence with typing and sound',
+  quick: 'Quick: print the BIOS sequence at once',
 };
 
 export function ControlPanel() {
   const prefs = usePrefs();
+  const { sound } = prefs;
+  const soundOn = useSyncExternalStore(
+    (fn) => sound.subscribe(fn),
+    () => sound.enabled,
+  );
   return (
     <div className="prose control-panel">
       <fieldset>
-        <legend>Display: wallpaper and colours</legend>
-        {THEMES.map((t) => (
-          <label key={t.id}>
-            <input
-              type="radio"
-              name="theme"
-              value={t.id}
-              checked={prefs.theme === t.id}
-              onChange={() => prefs.setTheme(t.id as ThemeId)}
-            />{' '}
-            {t.label}
-          </label>
-        ))}
+        <legend>Display</legend>
+        <button type="button" className="button" onClick={() => prefs.open('themes')}>
+          Open Themes
+        </button>
       </fieldset>
       <fieldset>
         <legend>Startup</legend>
@@ -39,20 +35,24 @@ export function ControlPanel() {
             {BOOT_LABELS[b]}
           </label>
         ))}
-        <button
-          type="button"
-          className="button"
-          onClick={prefs.replayBoot}
-          disabled={prefs.boot === 'off'}
-        >
+        <button type="button" className="button" onClick={prefs.replayBoot}>
           Replay startup
         </button>
       </fieldset>
       <fieldset>
-        <legend>Sound and motion</legend>
-        <p className="small">
-          This version plays no sounds. Animations follow your system's reduced motion setting.
-        </p>
+        <legend>Sound</legend>
+        <label>
+          <input
+            type="checkbox"
+            checked={soundOn}
+            onChange={(e) => {
+              sound.unlock();
+              sound.setEnabled(e.target.checked);
+            }}
+          />{' '}
+          Keystrokes, startup sound and dial-up ambience
+        </label>
+        <p className="small">Sound only starts after you click or press a key.</p>
       </fieldset>
       <p className="small muted">Preferences are saved in this browser only.</p>
     </div>
