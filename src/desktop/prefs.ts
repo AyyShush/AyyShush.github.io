@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
-import type { Sound } from './sound';
+import type { BootStyle } from '../boot/machine';
+import type { Sound } from '../boot/sound';
 
 /** The seven themes of the original Themes window, in its order. Ids are the original CSS classes. */
 export const THEMES = [
@@ -14,9 +15,7 @@ export const THEMES = [
 export type ThemeId = (typeof THEMES)[number]['id'];
 export const THEME_IDS = THEMES.map((t) => t.id);
 
-/** Classic is the original BIOS sequence; quick prints it at once. Both reach the same desktop. */
-export const BOOT_STYLES = ['classic', 'quick'] as const;
-export type BootStyle = (typeof BOOT_STYLES)[number];
+export { BOOT_STYLES, type BootStyle } from '../boot/machine';
 
 export interface Prefs {
   theme: ThemeId;
@@ -24,7 +23,8 @@ export interface Prefs {
   sound: Sound;
   setTheme: (t: ThemeId) => void;
   setBoot: (b: BootStyle) => void;
-  replayBoot: () => void;
+  /** Return to the shared BIOS boot menu with a fresh, empty desktop. */
+  restart: () => void;
   open: (id: string) => void;
   close: (id: string) => void;
 }

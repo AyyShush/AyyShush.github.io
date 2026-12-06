@@ -9,6 +9,10 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { BootScreen } from '../boot/BootScreen';
+import { consumeHandoff, type DesktopEntry, desktopEntry } from '../boot/handoff';
+import { Sound } from '../boot/sound';
+import { useMedia } from '../boot/useMedia';
 import { NavigateContext } from '../components/AppLink';
 import { load, save } from '../lib/storage';
 import {
@@ -19,27 +23,14 @@ import {
   START_ITEMS,
   windowIdForPath,
 } from './apps';
-import { Boot } from './Boot';
 import { iconHandlers } from './iconHandlers';
 import { BOOT_STYLES, type BootStyle, PrefsContext, THEME_IDS, type ThemeId } from './prefs';
-import { Sound } from './sound';
 import { Window } from './Window';
 import { initialState, reducer, topWindow } from './windows';
+import '../styles/boot.css';
 import '../styles/desktop.css';
 
 const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
-const BOOT_SEEN = 'nos.bootSeen';
-
-function useMedia(query: string) {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatch(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [query]);
-  return match;
-}
 
 const pathFromHash = () => {
   try {
@@ -49,26 +40,34 @@ const pathFromHash = () => {
   }
 };
 
-type Stage = 'choose' | BootStyle | null;
-
-/** Deep links skip the boot so recruiter content is never gated; so does a repeat visit. */
-const initialStage = (): Stage =>
-  windowIdForPath(pathFromHash() ?? '') || load(BOOT_SEEN, ['1'], '' as '1', true) === '1'
-    ? null
-    : 'choose';
+/** Read once per page load: the hand-off token is single use. */
+const ENTRY: DesktopEntry = desktopEntry(
+  window.location.search,
+  !!windowIdForPath(pathFromHash() ?? ''),
+  consumeHandoff(),
+);
 
 export default function Desktop() {
   const [state, dispatch] = useReducer(reducer, viewport(), initialState);
   const mobile = useMedia('(max-width: 767px)');
-  const reducedMotion = useMedia('(prefers-reduced-motion: reduce)');
   const sound = useMemo(() => new Sound(), []);
   const soundOn = useSyncExternalStore(
     (fn) => sound.subscribe(fn),
     () => sound.enabled,
   );
   const [theme, setThemeState] = useState<ThemeId>(() => load('nos.theme', THEME_IDS, 'default'));
-  const [boot, setBootState] = useState<BootStyle>(() => load('nos.boot', BOOT_STYLES, 'classic'));
-  const [stage, setStage] = useState<Stage>(initialStage);
+  // The saved boot mode, if any: the BIOS highlights it; Control Panel shows Classic by default.
+  const [savedBoot, setSavedBoot] = useState(
+    () => load('nos.boot', BOOT_STYLES, '' as BootStyle) || null,
+  );
+  const boot = savedBoot ?? 'classic';
+  // The BIOS shows on every plain visit; deep links, ?boot=skip and a root hand-off go straight
+  // to the desktop. `run` starts an explicitly chosen mode (the root page's no-JS links).
+  const [stage, setStage] = useState<{ autostart?: BootStyle; id: number } | null>(() =>
+    ENTRY.kind === 'desktop'
+      ? null
+      : { autostart: ENTRY.kind === 'run' ? ENTRY.mode : undefined, id: 0 },
+  );
   const [startOpen, setStartOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -151,10 +150,29 @@ export default function Desktop() {
     };
   }, [startOpen]);
 
-  const finishBoot = useCallback(() => {
-    setStage(null);
-    save(BOOT_SEEN, '1', true);
+  // Drop ?boot= so a refresh offers the menu again instead of re-running the same mode.
+  useEffect(() => {
+    if (window.location.search)
+      history.replaceState(history.state, '', window.location.pathname + window.location.hash);
   }, []);
+
+  // A boot finished on the root page: startup sound (or just the ambience after a skip). The
+  // gesture was on the previous page, so the browser may refuse; the next gesture retries.
+  useEffect(() => {
+    if (ENTRY.kind !== 'desktop' || !ENTRY.handoff) return;
+    sound.unlock();
+    if (ENTRY.handoff === 'done') sound.startupThenAmbient();
+    else sound.startAmbient();
+  }, [sound]);
+
+  const finishBoot = useCallback(
+    (skipped: boolean) => {
+      setStage(null);
+      if (skipped) sound.startAmbient();
+      else sound.startupThenAmbient();
+    },
+    [sound],
+  );
 
   const prefs = useMemo(
     () => ({
@@ -168,12 +186,17 @@ export default function Desktop() {
         save('nos.theme', t);
       },
       setBoot: (b: BootStyle) => {
-        setBootState(b);
+        setSavedBoot(b);
         save('nos.boot', b);
       },
-      replayBoot: () => {
+      restart: () => {
         sound.stop();
-        setStage(boot);
+        dispatch({ type: 'reset' });
+        setStartOpen(false);
+        setMenu(null);
+        setSelected(null);
+        if (window.location.hash) history.pushState(null, '', window.location.pathname);
+        setStage((s) => ({ id: (s?.id ?? 0) + 1 }));
       },
     }),
     [theme, boot, sound, open, close],
@@ -229,11 +252,13 @@ export default function Desktop() {
     <PrefsContext.Provider value={prefs}>
       <NavigateContext.Provider value={navigate}>
         {stage && (
-          <Boot
-            start={stage}
+          <BootScreen
+            key={stage.id}
+            variant="overlay"
             sound={sound}
-            reducedMotion={reducedMotion}
-            onChoose={prefs.setBoot}
+            preferred={savedBoot}
+            autostart={stage.autostart}
+            onPick={prefs.setBoot}
             onDone={finishBoot}
           />
         )}
@@ -298,6 +323,11 @@ export default function Desktop() {
                         </button>
                       </li>
                     ))}
+                    <li className="start-menu-restart">
+                      <button type="button" onClick={prefs.restart}>
+                        <img src="/icons/start-logo.png" alt="" /> Restart
+                      </button>
+                    </li>
                   </ul>
                 </div>
               )}

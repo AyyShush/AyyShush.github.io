@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { BOOT_STYLES, type BootStyle, usePrefs } from './prefs';
 
 const BOOT_LABELS: Record<BootStyle, string> = {
-  classic: 'Classic: the original BIOS sequence with typing and sound',
-  quick: 'Quick: print the BIOS sequence at once',
+  classic: 'Classic: power-on test, the original BIOS sequence typed out, then the loading screen',
+  quick: 'Quick: a short summary and the loading screen, about 2 seconds',
 };
 
 export function ControlPanel() {
@@ -35,8 +35,9 @@ export function ControlPanel() {
             {BOOT_LABELS[b]}
           </label>
         ))}
-        <button type="button" className="button" onClick={prefs.replayBoot}>
-          Replay startup
+        <p className="small">The boot menu always lets you choose; this only highlights a mode.</p>
+        <button type="button" className="button" onClick={prefs.restart}>
+          Restart
         </button>
       </fieldset>
       <fieldset>
@@ -52,7 +53,9 @@ export function ControlPanel() {
           />{' '}
           Keystrokes, startup sound and dial-up ambience
         </label>
-        <p className="small">Sound only starts after you click or press a key.</p>
+        <p className="small">
+          Off until you turn it on. Sound only starts after you click or press a key.
+        </p>
       </fieldset>
       <p className="small muted">Preferences are saved in this browser only.</p>
     </div>

@@ -83,10 +83,13 @@ async function newPage(opts = {}) {
   await p.waitForSelector('.boot-menu');
   check(
     'boot: menu offers classic and quick boot',
-    (await p.locator('.boot-menu button').count()) === 2,
+    (await p.locator('.boot-menu .boot-option').count()) === 2,
   );
   check('audio: nothing plays before a gesture', (await audioState(p)).plays.length === 0);
+  check('audio: sound is off by default', !(await p.isChecked('.boot-sound input')));
+  await p.check('.boot-sound input');
   await p.click('text=[1] Classic boot');
+  await p.waitForSelector('.bios[data-phase="commands"]', { timeout: 6000 });
   await p.waitForTimeout(800);
   const typed = await p.textContent('.typewriter');
   check(
@@ -109,7 +112,7 @@ async function newPage(opts = {}) {
   );
   await p.keyboard.press('Space');
   await p.waitForTimeout(400);
-  check('boot: Space skips to the desktop', (await p.locator('.loader').count()) === 0);
+  check('boot: Space skips to the desktop', (await p.locator('.bios').count()) === 0);
   let a = await audioState(p);
   check('audio: dial-up ambience playing after skip', a.playing.includes('/audio/dialup.mp3'));
   check('desktop: empty after boot', (await p.locator('.os-window').count()) === 0);
@@ -217,10 +220,12 @@ async function newPage(opts = {}) {
   );
   await p.reload();
   check(
-    'themes: choice remembered, no boot on reload',
+    'themes: choice remembered; a plain reload offers the boot menu again',
     (await p.evaluate(() => document.documentElement.dataset.theme)) === 'palermo' &&
-      (await p.locator('.loader').count()) === 0,
+      (await p.locator('.bios[data-phase="menu"]').count()) === 1,
   );
+  await p.keyboard.press('Space');
+  await p.waitForSelector('.bios', { state: 'detached' });
 
   // File Explorer.
   await p.locator('.desktop .icon', { hasText: 'Browser Games' }).dblclick();
@@ -255,11 +260,10 @@ async function newPage(opts = {}) {
   });
   await p.goto(`${BASE}/desktop/`);
   await p.tap('text=[2] Quick boot');
-  await p.waitForTimeout(1300);
+  await p.waitForTimeout(2200);
   check(
     'boot: quick boot reaches the same desktop',
-    (await p.locator('.loader').count()) === 0 &&
-      (await p.locator('.desktop .icon').count()) === 14,
+    (await p.locator('.bios').count()) === 0 && (await p.locator('.desktop .icon').count()) === 14,
   );
   await p.locator('.desktop .icon', { hasText: 'Browser Games' }).tap();
   check('icons: a single tap opens on touch', (await p.locator('.os-window').count()) === 1);
@@ -273,16 +277,16 @@ async function newPage(opts = {}) {
   await p.waitForTimeout(300);
   check(
     'deep link: no boot gate, window open',
-    (await p.locator('.loader').count()) === 0 && (await p.locator('.os-window').count()) === 1,
+    (await p.locator('.bios').count()) === 0 && (await p.locator('.os-window').count()) === 1,
   );
   await p.context().close();
   const r = await newPage({ reducedMotion: 'reduce' });
   await r.goto(`${BASE}/desktop/`);
   await r.click('text=[1] Classic boot');
-  await r.waitForTimeout(100);
+  await r.waitForSelector('.typewriter');
   check(
-    'reduced motion: classic prints the whole transcript at once',
-    (await r.textContent('.typewriter')).includes('[SEQUENCE INITIATED]'),
+    'reduced motion: classic prints whole command blocks, no typing',
+    (await r.textContent('.typewriter')).includes('[DISK LOADED SUCCESSFULLY]'),
   );
   await r.context().close();
 }

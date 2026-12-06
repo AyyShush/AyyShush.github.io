@@ -109,7 +109,8 @@ body:has(.os) {
   font-family: var(--font-ui);
 }
 .os button,
-.loader button {
+.bios button,
+.bios a {
   cursor: var(--cursor);
 }
 
@@ -454,98 +455,6 @@ body:has(.os) {
 }
 .context-menu .danger {
   color: red;
-}
-
-/* Boot loader (CSS/loader.css) */
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 20000;
-  display: grid;
-  place-items: center;
-  color: #ffb3e6;
-  font-family: var(--font-ui);
-  text-transform: uppercase;
-  background-color: #ffb3e6;
-}
-.loader .foreground {
-  width: 80%;
-  height: 80%;
-  overflow: auto;
-  background-color: #f359c0;
-}
-.loader h1,
-.loader .skip {
-  margin: 0.67em 0;
-  text-align: center;
-}
-.loader h1 {
-  font-size: 2em;
-}
-.loader .skip {
-  font-size: 0.83em;
-}
-.loader .ct {
-  padding: 20px;
-  font-size: 1.2rem;
-}
-.loader .typewriter {
-  margin-bottom: 20px;
-  white-space: pre-line;
-  font-family: monospace;
-  line-height: 1.2em;
-}
-.loader .caret {
-  display: inline-block;
-  width: 0.6em;
-  height: 1em;
-  vertical-align: text-bottom;
-  background: currentColor;
-  animation: blink-caret 0.75s step-end infinite;
-}
-@keyframes blink-caret {
-  50% {
-    opacity: 0;
-  }
-}
-.boot-skip {
-  margin-left: 8px;
-  padding: 2px 8px;
-  color: #f359c0;
-  font: inherit;
-  text-transform: uppercase;
-  background: #ffb3e6;
-  border: 1px solid #ffb3e6;
-}
-.boot-menu {
-  font-family: monospace;
-}
-.boot-menu button {
-  display: block;
-  margin: 6px 0;
-  padding: 4px 8px;
-  color: #ffb3e6;
-  font: inherit;
-  text-transform: uppercase;
-  background: none;
-  border: 1px solid transparent;
-}
-.boot-menu button:hover,
-.boot-menu button:focus-visible {
-  color: #f359c0;
-  background: #ffb3e6;
-  outline: none;
-}
-.boot-menu a {
-  color: #fff;
-}
-.boot-sound {
-  display: inline-block;
-  margin: 10px 8px;
-}
-.boot-web {
-  margin-top: 1.5em;
-  font-size: 0.8em;
 }
 
 /* XP-style chrome shared by Explorer, Messenger, IE and Notepad */
@@ -1207,23 +1116,8 @@ button:disabled {
   .recommended-list {
     width: auto;
   }
-  .loader .foreground {
-    width: 92%;
-    height: 90%;
-  }
-  .loader .ct {
-    font-size: 1rem;
-  }
-  .loader h1 {
-    font-size: 1.4em;
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .loader .caret {
-    animation: none;
-  }
-}
 .theme-list legend {
   margin: 0 auto;
   padding: 0 4px;

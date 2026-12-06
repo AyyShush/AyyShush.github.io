@@ -21,17 +21,21 @@ even in unrendered files. Private specs and reports live outside the repo.
 - `npm run dev` · `npm test` (Vitest) · `npm run check` (Biome) · `npm run typecheck`
 - `npm run build` typecheck + client build + SSR build + static prerender into `dist/`
 - `npm run size` per-entry gzip budgets · `node scripts/privacy-scan.mjs dist src content public docs`
-- `node e2e/restoration.mjs` behavioural checks of the restored features against `vite preview`
+- `node e2e/restoration.mjs` and `node e2e/entry.mjs` browser checks against `vite preview`
 - `VITE_PREVIEW=1 npm run build` Cloudflare preview build: drafts visible, noindex, no CNAME
 
 ## Architecture
 
-- One content model (`src/content/`), three entries: Web (`index.html`, prerendered, **no
-  JavaScript**, CSP `script-src 'none'`), Desktop (`desktop/index.html`, React window manager in
+- One content model (`src/content/`), three entries: Web (`index.html`, prerendered; only `/`
+  carries a script, `src/entry-home.tsx`, which hydrates the BIOS section; every other page has no
+  JavaScript and CSP `script-src 'none'`), Desktop (`desktop/index.html`, React window manager in
   `src/desktop/`), OldPortfolio.exe archive (`oldportfolio/index.html`).
+- One BIOS (`src/boot/`): `machine.ts` timeline, `BootScreen.tsx`, `boot.css`, used on `/`,
+  `/desktop/` and Restart. Plain `/desktop/` visits always show the menu; deep links, `?boot=skip`
+  and the one-shot root hand-off (`handoff.ts`) go straight to the desktop. No "seen" flags.
 - `src/app/routes.tsx` is the page table; desktop window ids are route paths plus the original
   apps in `src/desktop/apps.tsx`. Internal links use `AppLink`.
-- Sound (`src/desktop/sound.ts`) plays only after a user gesture, never runs two loops, swallows
+- Sound (`src/boot/sound.ts`) is off until enabled, plays only after a user gesture, never runs two loops, swallows
   rejected `play()` and remembers the preference.
 - Markdown is a small safe subset; never add raw HTML rendering. Status data goes through
   `src/lib/status.ts`; never fake metrics or fetch private systems from the browser.

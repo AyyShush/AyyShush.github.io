@@ -13,7 +13,7 @@ Branch: `feat/nostalgia-os-v2` (from `master` @ `08fc1d0`). Draft PR #1. Not mer
 - [x] Design tokens from the original theme (pink title bars, hard shadows, W95FA, classic chrome) and theme presets.
 - [x] Typed content model: profile, experience, projects, services, Markdown articles. The build fails on invalid content.
 - [x] One route table (`src/app/routes.tsx`) prerendered to static HTML per page, plus `404.html`, `sitemap.xml`, `robots.txt` and `rss.xml` (only when something is published).
-- [x] Web pages ship **no JavaScript** and set CSP `script-src 'none'`. The dev server renders them through the same SSR path.
+- [x] Web pages ship **no JavaScript** and set CSP `script-src 'none'`, except `/`, whose only script hydrates the BIOS (spec 02). The dev server renders them through the same SSR path.
 
 ## Phase 2: Desktop edition
 
@@ -61,13 +61,23 @@ Per-feature status: `docs/PARITY.md`. Per-asset map: `docs/ASSETS.md`. Awaiting 
 - [x] OldPortfolio.exe as its own entry with the original scenes and mechanics; historical URLs redirect.
 - [ ] Next, after review: Internet Explorer as the reader for projects and DevBlog, Task Manager and status gadgets.
 
+## Phase 7: entry repair (spec 02)
+
+- [x] One shared BIOS on `/`, `/desktop/` and Restart: menu, fictional POST, original command sequence, XP-inspired loading splash, desktop.
+- [x] Quick boot is a separate short timeline (about 1.7 s, no typing); classic about 27 s.
+- [x] Menu on every plain `/desktop/` visit (`nos.bootSeen` removed); saved mode only highlighted; one-shot hand-off from `/`.
+- [x] Skip from any phase, Cancel back to the menu, Restart in the Start menu and Control Panel with an empty desktop.
+- [x] Sound off by default, refused playback retried on the next gesture, reused keystroke elements.
+- [ ] Manual listening and real touch devices (not possible here).
+
 ## Tests run (latest batch)
 
-- `npx vitest run`: 44 passed (boot timeline, sound engine, desktop mapping, apps, plus earlier suites).
+- `npx vitest run`: 61 passed (boot state machine, hand-off, sound lifecycle, desktop mapping, apps, earlier suites).
 - `npx tsc --noEmit`, `npx biome ci .`: clean.
-- `npm run build`, `npm run size`: pass. Desktop JS 93.0 KB of 100 KB, OldPortfolio JS 79.9 of 90 KB, Web 0 KB. Budgets are now per entry; images, audio and fonts are not counted.
-- `node e2e/restoration.mjs` against `vite preview` of the production build: 46 checks passed, including decoding all 12 sounds and real playback state after a click in Chromium.
-- Not verified here: listening to the audio by ear, real touch devices, screen readers, real 404 status on Pages.
+- `npm run build`, `npm run size`: pass. Root `/` JS 70.6 KB of 75 KB (React plus the shared boot module, the same chunks `/desktop/` loads); other Web pages 0 KB; Desktop 96.3 of 100 KB; OldPortfolio 80.2 of 90 KB.
+- `node e2e/entry.mjs` against `vite preview` of the production build: 59 checks passed (no-JS root and routes, root vs desktop BIOS geometry at five viewports, scroll and no auto-boot, keyboard, mouse and touch for both modes, measured phases: quick about 1.7 s, classic about 26.4 s, skip early/mid/splash, cancel, restart, back and refresh, revisit, preference override, deep links, reduced motion, audio allowed/refused/mute/replay).
+- `node e2e/restoration.mjs`: 47 checks passed.
+- Not verified here: listening by ear, real touch devices, screen readers, real 404 status on Pages. The browser checks are not in CI (Playwright is not a project dependency).
 
 ## Known gaps
 

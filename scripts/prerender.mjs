@@ -6,7 +6,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
-import { fillPage } from './page.mjs';
+import { fillPage, withScripts } from './page.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -26,9 +26,22 @@ if (missing.length) throw new Error(`Missing icons: ${missing.join(', ')}`);
 const template = await readFile(join(dist, 'index.html'), 'utf8');
 if (/<script/i.test(template)) throw new Error('Web edition template must not contain scripts');
 
+// The root page's BIOS script and the chunks it imports, from Vite's build manifest.
+const manifestPath = join(dist, '.vite/manifest.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+const home = manifest['src/entry-home.tsx'];
+if (!home) throw new Error('Missing the src/entry-home.tsx build entry');
+if (home.css?.length)
+  throw new Error('entry-home must not import CSS (boot.css comes from web.css)');
+const homeTags = [
+  `<script type="module" src="/${home.file}"></script>`,
+  ...(home.imports ?? []).map((k) => `<link rel="modulepreload" href="/${manifest[k].file}" />`),
+].join('\n    ');
+
 async function writePage(file, route) {
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, fillPage(template, route, render(route)));
+  const html = fillPage(template, route, render(route));
+  await writeFile(file, route.path === '/' ? withScripts(html, homeTags) : html);
 }
 
 // Search engines and people are welcome. These AI training crawlers are asked not to crawl.
@@ -88,4 +101,5 @@ if (isPreview) {
 }
 
 await rm(join(root, 'dist-ssr'), { recursive: true, force: true });
+await rm(join(dist, '.vite'), { recursive: true, force: true });
 console.log(`Prerendered ${routes.length} routes + 404.html`);

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { fillPage } from './scripts/page.mjs';
+import { fillPage, withScripts } from './scripts/page.mjs';
 
 const devStatus = (generatedAt: Date) => ({
   schemaVersion: 1,
@@ -34,7 +34,14 @@ const webDevSsr = (): Plugin => ({
         !/\.\w+$/.test(path);
       if (!isPage) return next();
       try {
-        const template = await server.transformIndexHtml(path, readFileSync('index.html', 'utf8'));
+        let html = readFileSync('index.html', 'utf8');
+        // The root BIOS script; dev also drops the CSP so Vite's inline refresh preamble runs.
+        if (path === '/')
+          html = withScripts(
+            html,
+            '<script type="module" src="/src/entry-home.tsx"></script>',
+          ).replace(/<meta\s+http-equiv="Content-Security-Policy"[^>]*>/, '');
+        const template = await server.transformIndexHtml(path, html);
         const { findRoute, render } = await server.ssrLoadModule('/src/entry-server.tsx');
         const route = findRoute(path);
         res.setHeader('Content-Type', 'text/html');
@@ -60,11 +67,14 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), webDevSsr(), statusCsp(loadEnv(mode, process.cwd(), 'VITE_').VITE_STATUS_URL)],
   build: {
     assetsInlineLimit: 0,
+    // prerender.mjs reads the manifest to add the root BIOS script to "/" only, then deletes it.
+    manifest: true,
     rollupOptions: {
       input: {
         web: 'index.html',
         desktop: 'desktop/index.html',
         oldportfolio: 'oldportfolio/index.html',
+        home: 'src/entry-home.tsx',
       },
     },
   },

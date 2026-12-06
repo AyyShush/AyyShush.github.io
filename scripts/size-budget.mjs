@@ -7,8 +7,11 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const BUDGETS = {
-  // The Web edition ships no JavaScript at all.
-  'index.html': { js: 0, css: 8 },
+  // The root page hydrates only its BIOS section (React + the shared boot module). The chunks are
+  // the same files /desktop/ loads, so the root -> desktop hand-off fetches them once. Measured at
+  // 70.6 KB on the first build. Every other Web edition page ships no JavaScript (checked below).
+  'index.html': { js: 75, css: 8 },
+  'about/index.html': { js: 0, css: 8 },
   // React, the shared content model and the restored original apps.
   'desktop/index.html': { js: 100, css: 9 },
   // The archived OldPortfolio.exe adventure (React + content, no window manager).

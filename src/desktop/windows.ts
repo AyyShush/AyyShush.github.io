@@ -35,7 +35,9 @@ export type WmAction =
   | { type: 'close' | 'focus' | 'minimise' | 'toggleMaximise'; id: string }
   | { type: 'move'; id: string; x: number; y: number }
   | { type: 'resize'; id: string; w: number; h: number }
-  | { type: 'viewport'; viewport: Viewport };
+  | { type: 'viewport'; viewport: Viewport }
+  /** Restart: every window closes. */
+  | { type: 'reset' };
 
 export const TASKBAR_H = 37;
 export const MIN_W = 280;
@@ -109,5 +111,7 @@ export function reducer(s: WmState, a: WmAction): WmState {
       return update(s, a.id, (w) => ({ ...w, w: a.w, h: a.h }));
     case 'viewport':
       return { ...s, viewport: a.viewport, windows: s.windows.map((w) => clamp(w, a.viewport)) };
+    case 'reset':
+      return initialState(s.viewport);
   }
 }

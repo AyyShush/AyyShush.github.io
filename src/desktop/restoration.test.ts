@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BOOT_COMMANDS, BOOT_TRANSCRIPT, bootTimeline, CHAR_MS, DOT_MS } from './bootScript';
-import { type AudioLike, KEY_SOUNDS, Sound } from './sound';
+import { BOOT_COMMANDS, BOOT_TRANSCRIPT, bootTimeline, CHAR_MS, DOT_MS } from '../boot/bootScript';
+import { type AudioLike, KEY_SOUNDS, Sound } from '../boot/sound';
 
 describe('classic boot timeline (original js/loader.js)', () => {
   const { steps, end } = bootTimeline(() => 0.5);
