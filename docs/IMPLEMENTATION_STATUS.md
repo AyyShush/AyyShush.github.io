@@ -48,6 +48,8 @@ Branch: `feat/nostalgia-os-v2` (from `master` @ `08fc1d0`). Draft PR #1. Not mer
 - [x] `deploy-pages.yml`: manual trigger only, `master` only, `github-pages` environment, uploads `dist/` only. **Not run, not verified.**
 - [x] `wrangler.jsonc` for the Cloudflare preview Worker only (assets, no routes or domains). Preview builds (`VITE_PREVIEW=1`, from the shell or `.env` files) add `X-Robots-Tag: noindex`, block crawling and drop `CNAME`. **Not verified on Cloudflare.**
 - [x] Privacy scan in CI and in the deploy job: emails (except approved ones), private IPs, tokens, keys, Discord IDs, plus private patterns from a CI secret.
+- [x] CI `browser` job: Chromium against the production build, running the restoration, entry and status suites (Playwright installed with `--no-save`, so it is not a project dependency).
+- [ ] Cloudflare preview check fails on every commit. The same build and `wrangler deploy --dry-run` succeed locally (wrangler 4.171.0, 177 assets), and the check output has no log. `.node-version` now pins Node 22 for the build image. The build log in the Cloudflare dashboard is needed to go further.
 - [ ] Pin Actions to commit SHAs.
 - [ ] Release steps for Aayush: switch the Pages source to GitHub Actions, set repository variables, approve the environment, run the workflow.
 
