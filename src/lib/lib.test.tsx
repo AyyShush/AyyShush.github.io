@@ -123,3 +123,9 @@ describe('parseStatus', () => {
     expect(snap?.services[0].availability).toBeNull();
   });
 });
+
+describe('safeHref backslash', () => {
+  it('rejects /\\ which browsers treat as protocol-relative', () => {
+    expect(safeHref('/\\evil.example/x')).toBeNull();
+  });
+});

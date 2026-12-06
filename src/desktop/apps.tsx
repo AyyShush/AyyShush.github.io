@@ -13,15 +13,15 @@ const DESKTOP_ONLY: Record<string, { title: string; icon: string; render: () => 
   control: { title: 'Control Panel', icon: '/icons/folder.png', render: () => <ControlPanel /> },
 };
 
-/** Launchers shown on the desktop and in the Start menu, in order. */
-const LAUNCHERS = [
-  '/about/',
-  '/projects/',
-  '/blog/',
-  '/infrastructure/',
-  '/contact/',
-  'youtoob',
-  'control',
+/** Launchers shown on the desktop and in the Start menu, in order, with their classic names. */
+const LAUNCHERS: [id: string, label?: string][] = [
+  ['/about/', 'About Me'],
+  ['/projects/'],
+  ['/blog/'],
+  ['/infrastructure/', 'My Computer'],
+  ['/contact/', 'Messenger'],
+  ['youtoob'],
+  ['control'],
 ];
 
 /** Plain links shown as desktop shortcuts, as on the original desktop. */
@@ -47,4 +47,7 @@ export function resolveWindow(id: string): (WinSpec & { render: () => ReactNode 
   return { id: routeId, title: r.title, icon: r.icon ?? '/icons/file.png', render: r.render };
 }
 
-export const APPS = LAUNCHERS.map((id) => resolveWindow(id) as WinSpec);
+export const APPS: WinSpec[] = LAUNCHERS.map(([id, label]) => {
+  const app = resolveWindow(id) as WinSpec;
+  return { id: app.id, icon: app.icon, title: label ?? app.title };
+});

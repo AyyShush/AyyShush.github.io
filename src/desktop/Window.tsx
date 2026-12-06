@@ -61,6 +61,10 @@ export function Window({ win, active, mobile, dispatch, children }: Props) {
       dispatch({ type: 'resize', id: win.id, w: r.w + e.clientX - r.x, h: r.h + e.clientY - r.y });
   };
 
+  const endResize = () => {
+    resize.current = null;
+  };
+
   const style = fixed
     ? { zIndex: win.z }
     : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z };
@@ -70,7 +74,7 @@ export function Window({ win, active, mobile, dispatch, children }: Props) {
       className={`os-window window${active ? ' active' : ''}${fixed ? ' fixed' : ''}`}
       style={style}
       aria-labelledby={titleId}
-      hidden={win.minimised}
+      hidden={win.minimised || (mobile && !active)}
       onPointerDownCapture={() => dispatch({ type: 'focus', id: win.id })}
       onFocusCapture={() => dispatch({ type: 'focus', id: win.id })}
     >
@@ -81,6 +85,7 @@ export function Window({ win, active, mobile, dispatch, children }: Props) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
         onDoubleClick={() => !mobile && dispatch({ type: 'toggleMaximise', id: win.id })}
         onKeyDown={onTitleKey}
         tabIndex={fixed ? -1 : 0}
@@ -120,9 +125,9 @@ export function Window({ win, active, mobile, dispatch, children }: Props) {
           aria-hidden="true"
           onPointerDown={onResizeDown}
           onPointerMove={onResizeMove}
-          onPointerUp={() => {
-            resize.current = null;
-          }}
+          onPointerUp={endResize}
+          onPointerCancel={endResize}
+          onLostPointerCapture={endResize}
         />
       )}
     </section>

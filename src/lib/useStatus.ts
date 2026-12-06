@@ -19,11 +19,16 @@ function publish(v: StatusView) {
 
 async function poll(url: string) {
   controller?.abort();
-  controller = new AbortController();
-  const timeout = setTimeout(() => controller?.abort(), TIMEOUT_MS);
+  const ctrl = new AbortController();
+  controller = ctrl;
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, TIMEOUT_MS);
   try {
     const res = await fetch(url, {
-      signal: controller.signal,
+      signal: ctrl.signal,
       credentials: 'omit',
       cache: 'no-cache',
     });
@@ -34,12 +39,16 @@ async function poll(url: string) {
     lastGood = snap;
     publish({ kind: isStale(snap, now) ? 'stale' : 'ok', snapshot: snap });
   } catch {
+    // Cancelled on purpose (unmount or a newer poll): not a feed failure.
+    if (ctrl.signal.aborted && !timedOut) return;
     // Keep the last valid snapshot, but never present it as live.
     publish(lastGood ? { kind: 'stale', snapshot: lastGood } : { kind: 'unavailable' });
   } finally {
     clearTimeout(timeout);
   }
 }
+
+export const STATUS_FEED_CONFIGURED = Boolean(FEED_URL);
 
 export function useStatus(): StatusView {
   const [view, setView] = useState<StatusView>(current);

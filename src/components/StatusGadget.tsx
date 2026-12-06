@@ -1,5 +1,6 @@
 import type { ServiceState } from '../lib/status';
-import { useStatus } from '../lib/useStatus';
+import { STATUS_FEED_CONFIGURED, useStatus } from '../lib/useStatus';
+import { useIsDesktop } from './AppLink';
 
 const STATE_LABEL: Record<ServiceState, string> = {
   operational: 'Operational',
@@ -11,8 +12,23 @@ const STATE_LABEL: Record<ServiceState, string> = {
 const fmt = (d: Date) =>
   `${d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`;
 
+const fmtWindow = (s: number) =>
+  s >= 86400 ? `${Math.round(s / 86400)} days` : `${Math.round(s / 3600)} hours`;
+
 /** Shared public status gadget. Shows honest "unavailable" states rather than invented numbers. */
 export function StatusGadget() {
+  // Web pages are static HTML with no JavaScript, so only the Desktop edition can poll the feed.
+  if (!useIsDesktop() && STATUS_FEED_CONFIGURED) {
+    return (
+      <p className="status-gadget">
+        <a href="/desktop/#/infrastructure/">See live status in the Desktop edition</a>
+      </p>
+    );
+  }
+  return <LiveStatus />;
+}
+
+function LiveStatus() {
   const view = useStatus();
   return (
     <div className="status-gadget" aria-live="polite">
@@ -42,7 +58,7 @@ export function StatusGadget() {
                   <span className="muted">
                     {' '}
                     ({s.availability.percent.toFixed(2)}% over{' '}
-                    {Math.round(s.availability.windowSeconds / 86400)} days)
+                    {fmtWindow(s.availability.windowSeconds)})
                   </span>
                 )}
               </li>

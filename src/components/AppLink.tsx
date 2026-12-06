@@ -7,6 +7,9 @@ import { isExternal } from '../lib/url';
  */
 export const NavigateContext = createContext<((href: string) => boolean) | null>(null);
 
+/** True inside the Desktop edition, the only edition that runs JavaScript. */
+export const useIsDesktop = () => useContext(NavigateContext) !== null;
+
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
 
 export function AppLink({ href, onClick, children, ...rest }: Props) {

@@ -1,6 +1,6 @@
 /** Only http(s), mailto and site-relative links are rendered. Anything else becomes plain text. */
 export function safeHref(href: string): string | null {
-  if (href.startsWith('/') && !href.startsWith('//')) return href;
+  if (/^\/(?![/\\])/.test(href)) return href;
   if (href.startsWith('#')) return href;
   try {
     const url = new URL(href);

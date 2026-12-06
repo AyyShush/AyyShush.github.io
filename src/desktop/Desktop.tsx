@@ -28,7 +28,13 @@ const shouldBoot = (style: BootStyle) =>
   !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
   load(BOOT_SEEN, ['1'], '' as '1', true) !== '1';
 
-const pathFromHash = () => decodeURIComponent(window.location.hash.slice(1)) || null;
+const pathFromHash = () => {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1)) || null;
+  } catch {
+    return null; // malformed escape in a hand-typed link
+  }
+};
 
 export default function Desktop() {
   const [state, dispatch] = useReducer(reducer, viewport(), initialState);
@@ -117,7 +123,6 @@ export default function Desktop() {
   const navigate = useCallback((href: string) => open(windowIdForPath(href) ?? ''), [open]);
 
   const top = topWindow(state);
-  const shown = mobile ? state.windows.filter((w) => w.id === top?.id) : state.windows;
 
   return (
     <PrefsContext.Provider value={prefs}>
@@ -155,7 +160,7 @@ export default function Desktop() {
             </ul>
           </nav>
 
-          {shown.map((w) => (
+          {state.windows.map((w) => (
             <Window
               key={w.id}
               win={w}

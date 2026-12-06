@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { fillPage } from './scripts/page.mjs';
 
@@ -28,12 +28,21 @@ const webDevSsr = (): Plugin => ({
   },
 });
 
-export default defineConfig({
+/** Allows the Desktop edition to fetch the public status feed if it lives on another origin. */
+const statusCsp = (feedUrl?: string): Plugin => ({
+  name: 'status-csp',
+  transformIndexHtml: (html) =>
+    feedUrl
+      ? html.replace("connect-src 'self'", `connect-src 'self' ${new URL(feedUrl).origin}`)
+      : html,
+});
+
+export default defineConfig(({ mode }) => ({
   base: '/',
-  plugins: [react(), webDevSsr()],
+  plugins: [react(), webDevSsr(), statusCsp(loadEnv(mode, process.cwd(), 'VITE_').VITE_STATUS_URL)],
   build: {
     assetsInlineLimit: 0,
     rollupOptions: { input: { web: 'index.html', desktop: 'desktop/index.html' } },
   },
   test: { include: ['src/**/*.test.{ts,tsx}'] },
-});
+}));

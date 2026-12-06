@@ -10,9 +10,9 @@ const esc = (s) =>
 export function fillPage(template, route, appHtml) {
   const title = route.path === '/' ? route.title : `${route.title} · ${NAME}`;
   return template
-    .replaceAll('%TITLE%', esc(title))
-    .replaceAll('%DESCRIPTION%', esc(route.description))
+    .replaceAll('%TITLE%', () => esc(title))
+    .replaceAll('%DESCRIPTION%', () => esc(route.description))
     .replaceAll('%PATH%', route.noindex ? '/' : route.path)
     .replace('%ROBOTS%', route.noindex ? 'noindex' : 'index, follow')
-    .replace('<!--app-->', appHtml);
+    .replace('<!--app-->', () => appHtml);
 }
