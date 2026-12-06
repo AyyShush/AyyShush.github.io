@@ -1,0 +1,107 @@
+import { AppLink } from '../components/AppLink';
+import { ProjectBadges } from '../components/Badges';
+import { articles, categoryLabels, type Project, type ProjectCategory, projects } from '../content';
+
+export const projectHref = (p: Project) => `/projects/${p.slug}/`;
+
+export function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article className="project-card">
+      <h3>
+        {project.icon && <img src={project.icon} alt="" width={32} height={32} />}
+        <AppLink href={projectHref(project)}>{project.title}</AppLink>
+      </h3>
+      <ProjectBadges project={project} />
+      <p>{project.pitch}</p>
+      <p className="muted small">{project.stack.join(' · ')}</p>
+    </article>
+  );
+}
+
+export function ProjectListView() {
+  const byCategory = Object.keys(categoryLabels) as ProjectCategory[];
+  return (
+    <div className="prose">
+      <h3>Featured</h3>
+      <div className="card-grid">
+        {projects
+          .filter((p) => p.featured)
+          .map((p) => (
+            <ProjectCard key={p.slug} project={p} />
+          ))}
+      </div>
+      <h3>Catalogue</h3>
+      {byCategory.map((cat) => {
+        const list = projects.filter((p) => p.category === cat);
+        if (!list.length) return null;
+        return (
+          <section key={cat} className="catalogue">
+            <h4>{categoryLabels[cat]}</h4>
+            <ul className="file-list">
+              {list.map((p) => (
+                <li key={p.slug}>
+                  <AppLink href={projectHref(p)}>{p.title}</AppLink>
+                  <span className="muted"> {p.pitch}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ProjectView({ project }: { project: Project }) {
+  const related = articles.filter((a) => a.projectIds.includes(project.slug));
+  return (
+    <article className="prose">
+      <p className="lead">{project.pitch}</p>
+      <ProjectBadges project={project} />
+      <dl className="facts">
+        <dt>Role</dt>
+        <dd>{project.role}</dd>
+        <dt>Stack</dt>
+        <dd>{project.stack.join(', ')}</dd>
+        <dt>Category</dt>
+        <dd>{categoryLabels[project.category]}</dd>
+      </dl>
+      {project.sections.map((s) => (
+        <section key={s.heading}>
+          <h3>{s.heading}</h3>
+          {s.paragraphs.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
+      ))}
+      {!project.sections.length && <p className="muted">A full write-up is coming.</p>}
+      {project.links.length > 0 && (
+        <>
+          <h3>Links</h3>
+          <ul>
+            {project.links.map((l) => (
+              <li key={l.href}>
+                <AppLink href={l.href}>{l.label}</AppLink>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {related.length > 0 && (
+        <>
+          <h3>Related writing</h3>
+          <ul>
+            {related.map((a) => (
+              <li key={a.slug}>
+                <AppLink href={`/blog/${a.slug}/`}>{a.title}</AppLink>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p>
+        <AppLink href="/projects/">← All projects</AppLink>
+      </p>
+    </article>
+  );
+}
