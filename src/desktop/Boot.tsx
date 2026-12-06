@@ -16,7 +16,7 @@ interface Props {
 const QUICK_MS = 900;
 
 /**
- * The original BIOS loader. A first visit gets a boot menu (the click or key press that picks a
+ * The original BIOS loader. A desktop visit gets a boot menu (the click or key press that picks a
  * mode is the user gesture audio needs); classic then types the original commands with
  * keystroke sounds; quick prints them at once. Space skips at any point, as in the original.
  */
@@ -117,7 +117,7 @@ export function Boot({ start, sound, reducedMotion, onChoose, onDone }: Props) {
                 Sound
               </label>
               <p className="boot-web">
-                Short on time? <a href="/">Open the Web edition</a>
+                Short on time? <a href="/#main">Explore the portfolio</a>
               </p>
             </div>
           ) : (

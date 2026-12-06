@@ -28,7 +28,6 @@ import { initialState, reducer, topWindow } from './windows';
 import '../styles/desktop.css';
 
 const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
-const BOOT_SEEN = 'nos.bootSeen';
 
 function useMedia(query: string) {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches);
@@ -51,11 +50,9 @@ const pathFromHash = () => {
 
 type Stage = 'choose' | BootStyle | null;
 
-/** Deep links skip the boot so recruiter content is never gated; so does a repeat visit. */
+/** Direct content links stay immediate; a normal desktop visit always offers boot. */
 const initialStage = (): Stage =>
-  windowIdForPath(pathFromHash() ?? '') || load(BOOT_SEEN, ['1'], '' as '1', true) === '1'
-    ? null
-    : 'choose';
+  windowIdForPath(pathFromHash() ?? '') ? null : 'choose';
 
 export default function Desktop() {
   const [state, dispatch] = useReducer(reducer, viewport(), initialState);
@@ -153,7 +150,6 @@ export default function Desktop() {
 
   const finishBoot = useCallback(() => {
     setStage(null);
-    save(BOOT_SEEN, '1', true);
   }, []);
 
   const prefs = useMemo(
@@ -173,7 +169,8 @@ export default function Desktop() {
       },
       replayBoot: () => {
         sound.stop();
-        setStage(boot);
+        setStage('choose');
+        setStartOpen(false);
       },
     }),
     [theme, boot, sound, open, close],
@@ -298,6 +295,11 @@ export default function Desktop() {
                         </button>
                       </li>
                     ))}
+                    <li>
+                      <button type="button" onClick={prefs.replayBoot}>
+                        <img src="/icons/start-logo.png" alt="" /> Restart
+                      </button>
+                    </li>
                   </ul>
                 </div>
               )}

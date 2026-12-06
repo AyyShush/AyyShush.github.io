@@ -5,6 +5,7 @@ import { OsMark } from '../components/OsMark';
 import { Panel } from '../components/Panel';
 import { StatusGadget } from '../components/StatusGadget';
 import { articles, profile } from '../content';
+import { BootIntro } from './BootIntro';
 
 const NAV = routes.filter((r) => r.nav);
 // rss.xml is only written when something is published.
@@ -15,17 +16,18 @@ const isCurrent = (href: string, path: string) =>
 
 export function WebLayout({ route, children }: { route: PageRoute; children: ReactNode }) {
   return (
-    <div className="web">
+    <div className={`web${route.path === '/' ? ' web-home' : ''}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      {route.path === '/' && <BootIntro />}
       <header className="web-header window">
         <div className="title-bar">
           <a href="/" className="brand">
             <OsMark />
             Nostalgia OS <span className="muted">· {profile.name}</span>
           </a>
-          <a className="button button-primary" href="/desktop/">
+          <a className="button button-primary" href="/desktop/?boot=1">
             Launch Desktop
           </a>
         </div>
