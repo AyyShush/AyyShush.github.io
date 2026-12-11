@@ -1,0 +1,259 @@
+/*
+ * The shared Nostalgia OS BIOS (original CSS/loader.css), used by the root page and /desktop/.
+ * Self-contained so it renders the same on both: it resets the page styles it could inherit.
+ */
+.bios {
+  position: relative;
+  z-index: 20000;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  color: #ffb3e6;
+  font: 15px / 1.55 var(--font-ui);
+  text-transform: uppercase;
+  background-color: #ffb3e6;
+}
+.bios-overlay,
+.bios.is-takeover {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+}
+.bios:focus {
+  outline: none;
+}
+.bios .foreground {
+  width: 80%;
+  height: 80svh;
+  overflow: auto;
+  background-color: #f359c0;
+}
+.bios-title,
+.bios .skip {
+  margin: 0.67em 0;
+  font-family: var(--font-ui);
+  text-align: center;
+}
+.bios-title {
+  font-size: 2em;
+  line-height: 1.2;
+}
+.bios .skip {
+  font-size: 0.83em;
+}
+.bios .ct {
+  padding: 20px;
+  font-size: 1.2rem;
+}
+.bios .ct > p {
+  margin: 0 0 1em;
+}
+.bios-post,
+.bios .typewriter {
+  margin: 0 0 20px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-family: monospace;
+  line-height: 1.2em;
+  white-space: pre-wrap;
+  background: none;
+  border: 0;
+}
+.bios .typewriter {
+  white-space: pre-line;
+}
+.bios .caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: bios-caret 0.75s step-end infinite;
+}
+.bios.is-offscreen .caret,
+.bios.is-offscreen .bios-splash-bar span {
+  animation-play-state: paused;
+}
+@keyframes bios-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.bios .boot-skip {
+  margin-left: 8px;
+  padding: 2px 8px;
+  color: #f359c0;
+  font: inherit;
+  text-transform: uppercase;
+  background: #ffb3e6;
+  border: 1px solid #ffb3e6;
+}
+.bios :focus-visible {
+  outline: 2px dashed #fff;
+  outline-offset: 2px;
+}
+.boot-menu {
+  font-family: monospace;
+}
+.boot-menu > p {
+  margin: 0 0 0.5em;
+}
+.bios .boot-option {
+  display: block;
+  width: fit-content;
+  min-height: 44px;
+  margin: 6px 0;
+  padding: 8px;
+  color: #ffb3e6;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.bios .boot-option.is-preferred {
+  border-color: #ffb3e6;
+}
+.bios .boot-option:hover,
+.bios .boot-option:focus-visible {
+  color: #f359c0;
+  background: #ffb3e6;
+  outline: none;
+}
+.boot-note {
+  font-size: 0.8em;
+  text-transform: none;
+}
+.bios .boot-web a {
+  color: #fff;
+}
+.boot-sound {
+  display: inline-block;
+  margin: 10px 8px;
+}
+.boot-web {
+  margin-top: 1.5em;
+  font-size: 0.8em;
+}
+.bios-scroll {
+  position: absolute;
+  bottom: 2vh;
+  left: 50%;
+  padding: 4px 10px;
+  color: #f359c0;
+  text-decoration: none;
+  transform: translateX(-50%);
+  animation: bios-bob 1.6s ease-in-out infinite;
+}
+@keyframes bios-bob {
+  50% {
+    transform: translate(-50%, 6px);
+  }
+}
+
+/* The Windows XP-inspired loading splash: original mark and title, not a Microsoft logo. */
+.bios[data-phase="splash"] {
+  background: #000;
+}
+.bios-splash {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: #fff;
+  text-transform: none;
+  animation: bios-fade 0.4s ease-out;
+}
+.bios-splash-title {
+  margin: 0;
+  font: 2.4rem / 1 var(--font-ui);
+  letter-spacing: 0.02em;
+}
+.bios-splash-title b {
+  color: #f7941d;
+  font-weight: normal;
+}
+.bios-splash-bar {
+  position: relative;
+  width: 160px;
+  height: 18px;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 2px solid #b2b2b2;
+  border-radius: 4px;
+}
+.bios-splash-bar span {
+  position: absolute;
+  top: 2px;
+  left: -36px;
+  width: 9px;
+  height: 10px;
+  background: linear-gradient(#bcd5ff, #3b73d9 50%, #2a5fc4);
+  border-radius: 1px;
+  animation: bios-strip 1.4s linear infinite;
+}
+.bios-splash-bar span:nth-child(2) {
+  left: -24px;
+}
+.bios-splash-bar span:nth-child(3) {
+  left: -12px;
+}
+@keyframes bios-strip {
+  to {
+    transform: translateX(200px);
+  }
+}
+.bios-splash-note {
+  margin: 0;
+  color: #b2b2b2;
+  font-size: 0.85rem;
+}
+.bios-splash-skip {
+  margin-top: 30px;
+  padding: 4px 12px;
+  color: #b2b2b2;
+  font: inherit;
+  font-size: 0.8rem;
+  background: none;
+  border: 1px solid #555;
+}
+@keyframes bios-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .bios .foreground {
+    width: 92%;
+    height: 90svh;
+  }
+  .bios .ct {
+    font-size: 1rem;
+  }
+  .bios-title {
+    font-size: 1.4em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bios .caret,
+  .bios-scroll,
+  .bios-splash {
+    animation: none;
+  }
+  .bios-splash-bar span {
+    animation: none;
+    left: 6px;
+  }
+  .bios-splash-bar span:nth-child(2) {
+    left: 18px;
+  }
+  .bios-splash-bar span:nth-child(3) {
+    left: 30px;
+  }
+}
+
+/* While the root BIOS has the screen, the page under it does not scroll. */
+html.bios-lock,
+html.bios-lock body {
+  overflow: hidden;
+}

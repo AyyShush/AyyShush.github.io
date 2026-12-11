@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "services": [
+    {
+      "id": "society",
+      "state": "unknown",
+      "availability": null
+    },
+    {
+      "id": "vicewave",
+      "state": "unknown",
+      "availability": null
+    },
+    {
+      "id": "observatory",
+      "state": "unknown",
+      "availability": null
+    },
+    {
+      "id": "website",
+      "state": "unknown",
+      "availability": null
+    }
+  ],
+  "metrics": [
+    {
+      "id": "infra.nodes_reporting",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "infra.cpu_avg",
+      "unit": "percent",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "infra.memory_avg",
+      "unit": "percent",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "infra.disk_max",
+      "unit": "percent",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "infra.alerts_firing",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "apps.containers_running",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "apps.bots_ready",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "apps.gateway_latency",
+      "unit": "ms",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "minecraft.servers_running",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "discord.members",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "discord.messages_today",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "discord.active_today",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "discord.voice_hours_today",
+      "unit": "hours",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "discord.joins_today",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "ai.backend_available",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "ai.queue_depth",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    },
+    {
+      "id": "ai.workers_running",
+      "unit": "count",
+      "value": null,
+      "windowSeconds": 300,
+      "coverageSeconds": 0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+// Cloudflare Workers PREVIEW of this site. Production is GitHub Pages, never this.
+// Static assets only: no Worker code, no routes or custom domains.
+// Cloudflare build settings (dashboard): build command `VITE_PREVIEW=1 npm run build`,
+// deploy command `npx wrangler deploy`. Node comes from `.node-version` (22).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nostalgia-os-preview",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

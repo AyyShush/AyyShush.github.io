@@ -1,0 +1,592 @@
+/*
+ * OldPortfolio.exe: ported from the original CSS/style.css, carousel.css and typewriter.css,
+ * with the handful of NES.css components it used (NES.css is MIT licensed; rewritten here as a
+ * small subset rather than shipping the 300 KB framework).
+ */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Press Start 2P", monospace;
+  scroll-behavior: smooth;
+}
+body {
+  height: 600vw;
+  font-size: 16px;
+  color: #212529;
+  background: #010000;
+  scrollbar-width: none;
+}
+body::-webkit-scrollbar {
+  display: none;
+}
+a {
+  color: #fff;
+  text-decoration: none;
+}
+button {
+  font-family: inherit;
+}
+
+/* The runner (scripts/functionalities.js) */
+#mario {
+  position: fixed;
+  width: 88px;
+  height: 96px;
+  left: 0;
+  background: url("/legacy/img/mariosprite96x102.png") left center;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+#mario.marioRunR,
+#mario.marioRunL {
+  animation: run 0.4s steps(4) infinite;
+}
+#mario.marioRunL {
+  transform: scaleX(-0.5) scaleY(0.5);
+}
+#mario.marioJump {
+  background: url("/legacy/img/mariojump.png") left center;
+}
+@keyframes run {
+  100% {
+    background-position: -384px;
+  }
+}
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 50px;
+  background-color: #007800;
+}
+header .logo {
+  color: #fff;
+  font-size: 32px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+header ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  padding: 0;
+}
+header li {
+  padding: 5px;
+  list-style: none;
+}
+
+#container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 700vw;
+  height: 100vh;
+}
+#container .section {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0.8% 100px 0;
+  z-index: 100;
+  color: #fff;
+}
+#container .section > .content {
+  margin-top: 110px;
+}
+.home {
+  background-color: #010000;
+}
+.about,
+.contact {
+  background-image: linear-gradient(to bottom, #5c94fc, #5d94fb);
+}
+.work {
+  background-color: #010000;
+}
+.backgroundmap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -100;
+  width: 100%;
+  height: 100vh;
+  overflow: visible;
+}
+.center {
+  text-align: center;
+}
+.lore {
+  width: 50%;
+  margin: 110px auto 0;
+  padding: 50px;
+  color: #fff;
+  text-align: center;
+  background-color: #cc4b09;
+}
+.lore img {
+  max-width: 20%;
+  max-height: 20%;
+  vertical-align: middle;
+}
+.typewriter {
+  display: inline-block;
+  overflow: hidden;
+  margin: 2em auto;
+  color: #fff;
+  white-space: nowrap;
+  letter-spacing: 0.15em;
+  border-right: 0.15em solid orange;
+  animation:
+    typing 4.5s steps(40, end),
+    blink-caret 0.75s step-end infinite;
+}
+@keyframes typing {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes blink-caret {
+  50% {
+    border-color: transparent;
+  }
+}
+
+/* Map tiles */
+.bottomTile,
+.UbottomTile {
+  position: absolute;
+  top: calc(80% + 4px);
+  z-index: 550;
+  width: 100%;
+  height: 136px;
+  background: url("/legacy/img/tilebottom.png") repeat-x;
+  transform: translateY(50%);
+}
+.UbottomTile {
+  background-image: url("/legacy/img/utilebottom.png");
+}
+.brick,
+.Ubrick,
+.coinFull,
+.bushSingle,
+.bushTriple,
+.castle,
+.hillLarge,
+.hillSmall,
+.pipeSet,
+.pipeVert,
+.flagPole {
+  position: absolute;
+  background-repeat: no-repeat;
+}
+.brick {
+  width: 68px;
+  height: 66px;
+  background-image: url("/legacy/img/brick.png");
+}
+.Ubrick {
+  width: 68px;
+  height: 66px;
+  background-image: url("/legacy/img/ubrick.png");
+}
+.Ubrick.column {
+  height: calc(66px * 40);
+  background-repeat: repeat-y;
+}
+.coinFull {
+  width: 68px;
+  height: 66px;
+  background-image: url("/legacy/img/coinfull.png");
+}
+.bushSingle {
+  width: 128px;
+  height: 64px;
+  background-image: url("/legacy/img/bush-single.png");
+}
+.bushTriple {
+  width: 256px;
+  height: 64px;
+  background-image: url("/legacy/img/bush-triple.png");
+}
+.castle {
+  width: 322px;
+  height: 344px;
+  padding: 0;
+  background-color: transparent;
+  background-image: url("/legacy/img/castle.png");
+  border: 0;
+  cursor: pointer;
+}
+.hillLarge {
+  width: 320px;
+  height: 140px;
+  background-image: url("/legacy/img/hill-large.png");
+}
+.hillSmall {
+  width: 192px;
+  height: 76px;
+  background-image: url("/legacy/img/hill-small.png");
+}
+.pipeSet {
+  width: 284px;
+  height: 266px;
+  background-image: url("/legacy/img/pipeset.png");
+}
+.pipeVert {
+  width: 132px;
+  height: 280px;
+  background-image: url("/legacy/img/pipevert.png");
+}
+.flagPole {
+  width: 100px;
+  height: 718px;
+  background-image: url("/legacy/img/flag.png");
+}
+.high {
+  bottom: 60%;
+}
+.low {
+  bottom: 40%;
+}
+.base {
+  top: 81%;
+}
+/* Replaces the original <marquee> clouds. */
+.cloud-strip {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.cloud-strip img {
+  display: block;
+  animation: drift 18s linear infinite;
+}
+.cloud-strip.slow img {
+  animation-duration: 60s;
+}
+@keyframes drift {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+/* Skills */
+.skills h1,
+.text h1 {
+  margin: 0 0 0.5em;
+}
+.skilltable {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;
+  font-size: 12px;
+}
+.skilltable progress {
+  margin: 6px 0 12px;
+}
+
+/* Work carousel (CSS/carousel.css) */
+.slider {
+  width: 80%;
+  margin: 0 auto;
+  overflow: hidden;
+  color: #000;
+  text-align: center;
+  background-color: #cc4b09;
+}
+.slide-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin: 0 2px 0.5rem;
+  font-size: 10px;
+  color: #000;
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.slide-dot[aria-current="true"] {
+  color: #fff;
+  background: #000;
+}
+.slides {
+  display: flex;
+  overflow-x: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+.slides > div {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: min(400px, 50vh);
+  margin-right: 20px;
+  background: #eee;
+  scroll-snap-align: start;
+}
+.slides img {
+  width: 60%;
+  height: 100%;
+  object-fit: contain;
+}
+.slides .nes-badge {
+  position: absolute;
+  right: 4%;
+  max-width: 30%;
+}
+
+/* Contact */
+.grow {
+  position: relative;
+  float: left;
+  width: 100%;
+  height: 11%;
+  margin: 5px 1%;
+  overflow: hidden;
+  color: aliceblue;
+  border-radius: 10px;
+  transition: height 0.5s;
+}
+.grow:hover,
+.grow:focus-within {
+  height: 300px;
+}
+.small {
+  font-size: 12px;
+}
+.nes-balloon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.6rem 1rem;
+  color: #000;
+  font-size: 12px;
+  background: #fff;
+  border: 4px solid #212529;
+  border-radius: 4px;
+  transform: translateX(-80%) translateY(100%);
+}
+
+/* NES.css subset */
+.nes-btn {
+  display: inline-block;
+  padding: 6px 8px;
+  color: #212529;
+  font-size: 14px;
+  background: #fff;
+  border: 4px solid #212529;
+  box-shadow: inset -4px -4px #adafbc;
+  cursor: pointer;
+}
+.nes-btn:hover {
+  background: #e7e7e7;
+}
+.nes-btn:active {
+  box-shadow: inset 4px 4px #adafbc;
+}
+.nes-btn.is-success {
+  color: #fff;
+  background: #92cc41;
+  box-shadow: inset -4px -4px #4aa52e;
+}
+.nes-btn.is-primary {
+  color: #fff;
+  background: #209cee;
+  box-shadow: inset -4px -4px #006bb3;
+}
+.nes-btn:disabled {
+  color: #999;
+  background: #d3d3d3;
+  cursor: not-allowed;
+}
+.nes-container {
+  position: relative;
+  padding: 1.5rem 2rem;
+  border: 4px solid #212529;
+}
+.nes-container.is-rounded {
+  border-radius: 12px;
+}
+.nes-container.is-dark {
+  color: #fff;
+  background: #212529;
+  border-color: #fff;
+}
+.nes-container.with-title > .title {
+  display: table;
+  margin: -2.4rem 0 1rem;
+  padding: 0 0.5rem;
+  font-size: 1rem;
+  background: inherit;
+}
+.nes-list {
+  margin: 0;
+  padding: 0 0 0 1.5em;
+  line-height: 2;
+}
+.nes-progress {
+  display: block;
+  width: 100%;
+  height: 20px;
+  appearance: none;
+  background: #fff;
+  border: 4px solid #fff;
+}
+.nes-progress::-webkit-progress-bar {
+  background: #212529;
+}
+.nes-progress.is-primary::-webkit-progress-value {
+  background: #209cee;
+}
+.nes-progress.is-success::-webkit-progress-value {
+  background: #92cc41;
+}
+.nes-progress.is-warning::-webkit-progress-value {
+  background: #f7d51d;
+}
+.nes-progress.is-primary::-moz-progress-bar {
+  background: #209cee;
+}
+.nes-progress.is-success::-moz-progress-bar {
+  background: #92cc41;
+}
+.nes-progress.is-warning::-moz-progress-bar {
+  background: #f7d51d;
+}
+.nes-badge {
+  display: inline-block;
+  padding: 0.5em;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #fff;
+  background: #209cee;
+  border: 4px solid #212529;
+}
+.nes-badge.is-error {
+  background: #e76e55;
+}
+.nes-badge.is-success {
+  background: #92cc41;
+}
+.nes-dialog {
+  max-width: min(720px, 92vw);
+  padding: 1.5rem 2rem;
+  font-size: 12px;
+  line-height: 1.8;
+  border: 4px solid #212529;
+  border-radius: 12px;
+}
+.nes-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.nes-dialog .title {
+  font-size: 16px;
+}
+.nes-dialog a {
+  color: #209cee;
+}
+.dialog-menu {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 1em 0 0;
+  padding: 0;
+}
+.nes-field {
+  margin-bottom: 1em;
+}
+.nes-input,
+.nes-textarea {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+  border: 4px solid #212529;
+}
+.archive-note {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+:focus-visible {
+  outline: 3px dashed #f7d51d;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  header {
+    padding: 0 10px;
+  }
+  header .logo {
+    font-size: 18px;
+  }
+  .nes-btn {
+    font-size: 10px;
+  }
+  #container .section {
+    padding: 0 20px;
+  }
+  #container .section > .content {
+    margin-top: 150px;
+    font-size: 12px;
+  }
+  .lore {
+    width: 90%;
+    margin-top: 150px;
+    padding: 20px;
+  }
+  .slider {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  #mario,
+  .cloud-strip img,
+  .typewriter {
+    animation: none !important;
+  }
+}
+header .logo {
+  padding: 0;
+  font-family: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

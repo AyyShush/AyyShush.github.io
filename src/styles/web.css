@@ -1,0 +1,403 @@
+.web {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+.web-header {
+  margin-bottom: 18px;
+}
+.web-header .title-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #000;
+  text-decoration: none;
+  font-size: 18px;
+}
+.menu-bar {
+  background: var(--chrome);
+}
+.menu-bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-bar a {
+  display: block;
+  padding: 8px 12px;
+  color: #000;
+  text-decoration: none;
+  font-size: 15px;
+}
+.menu-bar a:hover,
+.menu-bar a[aria-current="page"] {
+  background: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--border);
+}
+
+.web-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 18px;
+  align-items: start;
+}
+.web-main {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.web-main:focus {
+  outline: none;
+}
+.web-sidebar {
+  display: grid;
+  gap: 18px;
+}
+.page-title {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 26px;
+  background: var(--window-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+/* Non-home page content sits in one framed window */
+.web-main > .prose,
+.web-main > .article-list,
+.web-main > p {
+  padding: 14px 18px;
+  background: var(--window-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.panel h3 {
+  font-size: 17px;
+  margin: 12px 0 4px;
+}
+.link-list {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.web-footer {
+  margin-top: 22px;
+  padding: 8px 14px;
+  background: var(--accent);
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+.web-footer p {
+  margin: 0;
+}
+
+/* Home page: a full-width narrative, one chapter per part of the story. */
+.web-home {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+}
+.chapter-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-small);
+}
+.chapter-nav ul {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  overflow-x: auto;
+  list-style: none;
+}
+.chapter-nav a {
+  display: block;
+  padding: 6px 10px;
+  color: #000;
+  font: 14px var(--font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.chapter-nav a:hover,
+.chapter-nav a:focus-visible {
+  background: var(--accent);
+  border-color: var(--border);
+}
+.intro,
+.chapter {
+  padding: clamp(18px, 4vw, 40px);
+  background: var(--window-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 48px;
+}
+.intro {
+  background: linear-gradient(135deg, #fff 60%, #ffe6f5);
+}
+.intro h1 {
+  margin: 4px 0 0;
+  font: clamp(2.2rem, 6vw, 4rem) / 1 var(--font-ui);
+}
+.intro .role {
+  margin: 6px 0 14px;
+  color: var(--muted);
+  font: clamp(1.1rem, 2.5vw, 1.4rem) var(--font-ui);
+}
+.intro > p {
+  max-width: 68ch;
+}
+.chapter-label {
+  margin: 0 0 4px;
+  color: var(--accent-strong);
+  font: 13px var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.chapter h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: 3px 10px;
+  font-size: 14px;
+  background: var(--panel-bg);
+  border: 1px solid var(--chrome-dark);
+}
+.timeline {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: none;
+  border-left: 3px solid var(--accent);
+}
+.timeline > li {
+  position: relative;
+  margin-bottom: 14px;
+}
+.timeline > li::before {
+  position: absolute;
+  top: 7px;
+  left: -26px;
+  width: 11px;
+  height: 11px;
+  content: "";
+  background: var(--accent-strong);
+  border: 1px solid var(--border);
+}
+.timeline h3,
+.journey h3,
+.feature-rows h3,
+.services h3 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+.spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+  padding: 18px;
+  margin-bottom: 20px;
+  background: #fff6fb;
+  border: 2px solid var(--accent);
+}
+.spotlight h3 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.feature-rows {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feature-rows > li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--chrome-dark);
+}
+.feature-rows p {
+  margin: 4px 0;
+}
+.journey {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: chapter;
+}
+.journey > li {
+  padding: 12px;
+  background: var(--panel-bg);
+  border-top: 4px solid var(--accent-strong);
+  counter-increment: chapter;
+}
+.journey > li::before {
+  color: var(--muted);
+  font: 12px var(--font-mono);
+  content: "Chapter " counter(chapter);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.archive {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.archive th,
+.archive td {
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #ddd;
+}
+.archive thead th {
+  font-family: var(--font-ui);
+  font-weight: normal;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--border);
+}
+.evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px 18px;
+  margin: 0;
+}
+.evidence div {
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--chrome-dark);
+}
+.evidence dt {
+  font-weight: bold;
+}
+.evidence dd {
+  margin: 0;
+  font-size: 14px;
+}
+.video-list {
+  columns: 2 180px;
+  margin: 0;
+  padding-left: 1.1em;
+}
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.services > li {
+  padding: 12px;
+  border: 1px solid var(--chrome-dark);
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  padding: 4px 10px;
+  background: var(--accent);
+  border: 1px solid var(--border);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step) ". ";
+}
+.signoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  font-family: var(--font-ui);
+}
+
+/* Scroll reveal: CSS only, where supported, and never for reduced motion. Content is visible
+   without it, so nothing depends on JavaScript. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.2;
+    transform: translateY(32px);
+  }
+}
+
+@media (max-width: 700px) {
+  .spotlight {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .web-columns,
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .web {
+    padding: 8px 8px 16px;
+  }
+  .window,
+  .panel,
+  .page-title,
+  .web-main > .prose {
+    box-shadow: var(--shadow-small);
+  }
+  body {
+    background-image: url("/wallpapers/moonflower-small.jpg");
+    background-attachment: scroll;
+  }
+}

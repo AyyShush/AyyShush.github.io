@@ -1,0 +1,34 @@
+/* Nostalgia OS design tokens, taken from the original CSS/retro.css default theme. */
+@font-face {
+  font-family: "W95FA";
+  src: url("/fonts/w95fa.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "W95FA", Tahoma, "Segoe UI", sans-serif;
+  --font-body: Tahoma, Verdana, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, "Courier New", monospace;
+
+  --accent: #ffb3e6;
+  --accent-strong: #ff6fb5;
+  --window-bg: #ffffff;
+  --panel-bg: #f3f3f3;
+  --chrome: #d4d0c8;
+  --chrome-dark: #808080;
+  --sidebar: #c0cfd6;
+  --ink: #111111;
+  --muted: #555555;
+  --link: #0050a8;
+  --border: #000000;
+  --shadow: 11px 11px 3px -3px rgba(0, 0, 0, 0.49);
+  --shadow-small: 5px 5px 2px -2px rgba(0, 0, 0, 0.45);
+  --focus: #0050a8;
+  --wallpaper: url("/wallpapers/moonflower.jpg");
+  --taskbar-h: 37px;
+
+  --ok: #2e9e2e;
+  --warn: #d08a00;
+  --bad: #c62828;
+  --unknown: #8a8a8a;
+}
