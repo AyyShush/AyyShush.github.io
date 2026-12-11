@@ -157,6 +157,7 @@ export const METRIC_DEFS: Record<string, MetricDef> = {
 };
 const MAX_METRICS = 40;
 const MAX_MS = 600_000;
+const MAX_WINDOW_SECONDS = 366 * 86400;
 
 const STATES: ServiceState[] = ['operational', 'degraded', 'unavailable', 'unknown'];
 export const STALE_AFTER_MS = 15 * 60_000;
@@ -179,6 +180,8 @@ function parseAvailability(v: unknown): ServiceStatus['availability'] | undefine
     percent > 100 ||
     !Number.isInteger(windowSeconds) ||
     windowSeconds <= 0 ||
+    windowSeconds > MAX_WINDOW_SECONDS ||
+    !Number.isFinite(coverageSeconds) ||
     coverageSeconds < 0 ||
     coverageSeconds > windowSeconds
   ) {
@@ -192,14 +195,16 @@ function parseAvailability(v: unknown): ServiceStatus['availability'] | undefine
 /** One aggregate, or undefined when it is malformed (which rejects the whole feed). */
 function parseMetric(m: unknown): AggregateMetric | null | undefined {
   if (!isObj(m) || typeof m.id !== 'string') return undefined;
-  const def = METRIC_DEFS[m.id];
+  const def = Object.hasOwn(METRIC_DEFS, m.id) ? METRIC_DEFS[m.id] : undefined;
   if (!def) return null; // not approved: ignored
   const { value, windowSeconds, coverageSeconds } = m;
   if (
     m.unit !== def.unit ||
     !Number.isInteger(windowSeconds) ||
     (windowSeconds as number) <= 0 ||
+    (windowSeconds as number) > MAX_WINDOW_SECONDS ||
     typeof coverageSeconds !== 'number' ||
+    !Number.isFinite(coverageSeconds) ||
     coverageSeconds < 0 ||
     coverageSeconds > (windowSeconds as number)
   )
@@ -207,7 +212,7 @@ function parseMetric(m: unknown): AggregateMetric | null | undefined {
   if (value !== null) {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return undefined;
     if (def.unit === 'percent' && value > 100) return undefined;
-    if (def.unit === 'count' && !Number.isInteger(value)) return undefined;
+    if (def.unit === 'count' && !Number.isSafeInteger(value)) return undefined;
     if (def.unit === 'ms' && value > MAX_MS) return undefined;
   }
   const honest = value !== null && coverageSeconds >= (windowSeconds as number) * 0.9;
@@ -231,12 +236,13 @@ export function parseStatus(input: unknown, now: Date): StatusSnapshot | null {
   const services: ServiceStatus[] = [];
   for (const s of input.services) {
     if (!isObj(s) || typeof s.id !== 'string') return null;
-    const label = SERVICE_LABELS[s.id];
+    const label = Object.hasOwn(SERVICE_LABELS, s.id) ? SERVICE_LABELS[s.id] : undefined;
     if (!label) continue;
     if (!STATES.includes(s.state as ServiceState)) return null;
     const availability = parseAvailability(s.availability);
     if (availability === undefined) return null;
-    services.push({ id: s.id, label, state: s.state as ServiceState, availability });
+    if (!services.some((existing) => existing.id === s.id))
+      services.push({ id: s.id, label, state: s.state as ServiceState, availability });
   }
   const metrics: AggregateMetric[] = [];
   if (input.metrics !== undefined) {

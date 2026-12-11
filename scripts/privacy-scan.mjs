@@ -65,7 +65,7 @@ for (const f of files) {
     for (const [name, re] of RULES) {
       for (const [hit] of line.matchAll(re)) {
         if (ALLOW.some((a) => a.test(hit)) || approved.includes(hit)) continue;
-        problems.push(`${f}:${i + 1} ${name}: ${hit.slice(0, 40)}`);
+        problems.push(`${f}:${i + 1} ${name}: [redacted]`);
       }
     }
   });

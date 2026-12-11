@@ -29,7 +29,7 @@ jobs:
       - run: node scripts/privacy-scan.mjs dist src content public docs
         env:
           PRIVACY_PATTERNS: ${{ secrets.PRIVACY_PATTERNS }}
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=moderate
 
   # Browser regression suites against the production build (vite preview), in Chromium.
   browser:
