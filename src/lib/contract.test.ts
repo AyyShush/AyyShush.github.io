@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import contractJson from '../../contracts/public-status-v1.json?raw';
+import fixtureJson from '../../contracts/synthetic-status-v1.json?raw';
 import { METRIC_DEFS, parseStatus, SERVICE_LABELS, STALE_AFTER_MS } from './status';
 
-const contract = JSON.parse(readFileSync('contracts/public-status-v1.json', 'utf8'));
-const fixture = JSON.parse(readFileSync('contracts/synthetic-status-v1.json', 'utf8'));
+const contract = JSON.parse(contractJson);
+const fixture = JSON.parse(fixtureJson);
 
 describe('shared publisher contract', () => {
   it('matches all public metric IDs and units', () => {
