@@ -38,5 +38,13 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["contracts/**"],
+      "formatter": {
+        "enabled": false
+      }
+    }
+  ]
 }
