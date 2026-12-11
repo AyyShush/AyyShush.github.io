@@ -185,14 +185,32 @@ describe('safeHref backslash', () => {
   });
 });
 
-
 describe('telemetry security boundaries', () => {
   it('rejects inherited identifiers and nonfinite coverage', () => {
     const now = new Date('2026-12-06T12:00:00Z');
     const base = { schemaVersion: 1, generatedAt: now.toISOString(), services: [] };
-    expect(parseStatus({ ...base, services: [{ id: 'constructor', state: 'operational' }] }, now)?.services).toEqual([]);
+    expect(
+      parseStatus({ ...base, services: [{ id: 'constructor', state: 'operational' }] }, now)
+        ?.services,
+    ).toEqual([]);
     expect(parseStatus({ ...base, metrics: [{ id: '__proto__' }] }, now)?.metrics).toEqual([]);
-    expect(parseStatus({ ...base, metrics: [{ id: 'infra.cpu_avg', unit: 'percent', value: 1, windowSeconds: 60, coverageSeconds: Number.NaN }] }, now)).toBeNull();
+    expect(
+      parseStatus(
+        {
+          ...base,
+          metrics: [
+            {
+              id: 'infra.cpu_avg',
+              unit: 'percent',
+              value: 1,
+              windowSeconds: 60,
+              coverageSeconds: Number.NaN,
+            },
+          ],
+        },
+        now,
+      ),
+    ).toBeNull();
   });
   it('bounds streamed feed bodies', async () => {
     const { readStatusBody } = await import('./useStatus');
