@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "maxBytes": 32768,
+  "publicationIntervalSeconds": 300,
+  "staleAfterSeconds": 900,
+  "minimumCoverageRatio": 0.9,
+  "services": [
+    "society",
+    "vicewave",
+    "observatory",
+    "website"
+  ],
+  "states": [
+    "operational",
+    "degraded",
+    "unavailable",
+    "unknown"
+  ],
+  "metrics": {
+    "infra.nodes_reporting": "count",
+    "infra.cpu_avg": "percent",
+    "infra.memory_avg": "percent",
+    "infra.disk_max": "percent",
+    "infra.alerts_firing": "count",
+    "apps.containers_running": "count",
+    "apps.bots_ready": "count",
+    "apps.gateway_latency": "ms",
+    "minecraft.servers_running": "count",
+    "discord.members": "count",
+    "discord.messages_today": "count",
+    "discord.active_today": "count",
+    "discord.voice_hours_today": "hours",
+    "discord.joins_today": "count",
+    "ai.backend_available": "count",
+    "ai.queue_depth": "count",
+    "ai.workers_running": "count"
+  }
+}
