@@ -1,201 +1,267 @@
-$(document).ready(function () {
-  // Make draggable windows draggable
-  $('.draggable').draggable({
-    handle: '.title-bar',
-    containment: 'body'
-  });
+// Nostalgia OS desktop: windows, icons, Start menu, clock and sound.
+// Plain DOM, no third-party scripts. Works with mouse, touch and keyboard.
+(function () {
+  'use strict';
 
-  // Close button click event handler
-  $('.title-bar-controls button').on('click', function () {
-    // Find the parent draggable div and hide it
-    $(this).closest('.draggable').hide();
-  });
-  // Make the draggable windows draggable
-  $('.ie-draggable').draggable({
-    handle: '.title-bar',
-    containment: 'body'
-  });
+  const SMALL_SCREEN = window.matchMedia('(max-width: 700px)');
+  const WINDOW_SELECTOR = '.draggable, .ie-draggable';
+  let topZ = 20;
+  let lastOpener = null;
 
-  // Close button click event handler
-  $('.close-btn').on('click', function () {
-    $(this).closest('#ie-window').hide();
-  });
+  // ------------------------------------------------------------------ windows
 
-  // Open the Internet Explorer Window on double-click
-  $('#internetExplorerIcon').on('dblclick', function () {
-    $('#ie-window').show();
-  });
-  // Open the Internet Explorer Window on double-click
-  $('#messengerIcon').on('dblclick', function () {
-    $('#messenger-window').show();  
-  });
-  // Open the Internet Explorer Window on double-click
-  $('#startMenuIE').on('click', function () {
-    $('#ie-window').show();
-  });
-  // Open the Internet Explorer Window on double-click
-  $('#startMenuMessenger').on('click', function () {
-    $('#messenger-window').show();  
-  });
-
-
-
-  // Open the CV window
-  $('.icon').on('dblclick', function () {
-    const windowId = $(this).data('window-id');
-    $('#' + windowId).show();
-  });
-  var image1 = 'Images/Retro/loudspeaker_muted-1.png', image2 = 'Images/Retro/loudspeaker_rays-1.png';
-  $('#muteButton').on('click', function () {
-    var currentSrc = $("#muteIcon").attr("src");  // Get current image source
-
-    // Switch to the other image
-    if (currentSrc === image1) {
-      $('#ambientSound')[0].muted = true;
-      $("#muteIcon").attr("src", image2);
-    } else {
-      $('#ambientSound')[0].muted = false;
-      $("#muteIcon").attr("src", image1);
-    }
-  });
-
-
-});
-
-function updateClock() {
-  const now = new Date();
-  const hours = now.getHours();
-  const minutes = now.getMinutes();
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-
-  const formattedHours = hours % 12 === 0 ? 12 : hours % 12;
-  const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
-
-  const timeString = formattedHours + ':' + formattedMinutes + ' ' + ampm;
-  document.getElementById('clock').innerHTML = timeString;
-
-  const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-  const dayOfWeek = daysOfWeek[now.getDay()];
-  const month = months[now.getMonth()];
-  const dayOfMonth = now.getDate();
-
-  const dateString = dayOfWeek + ', ' + month + ' ' + dayOfMonth;
-  document.getElementById('calendar').innerHTML = dateString;
-}
-// Update the clock every second
-setInterval(updateClock, 1000);
-// Initial update
-updateClock();
-
-let startMenuVisible = false;
-
-function toggleStartMenu() {
-  const startMenu = document.getElementById('startMenu');
-  startMenuVisible = !startMenuVisible;
-  startMenu.style.display = startMenuVisible ? 'block' : 'none';
-}
-
-// Close the start menu if clicked outside of it
-document.addEventListener('mousedown', function (event) {
-  const startMenu = document.getElementById('startMenu');
-
-  if (startMenuVisible && event.target !== startMenu && !startMenu.contains(event.target)) {
-    startMenu.style.display = 'none';
-    startMenuVisible = false;
-  }
-});
-
-// Selecting all icon elements
-const icons = document.querySelectorAll('.icon');
-
-// Variable to store the currently selected icon
-let selectedIcon = null;
-
-// Function to handle icon click event
-function handleIconClick(icon) {
-  // Toggle selection state of the icon
-  if (icon.classList.contains('selected')) {
-    icon.classList.remove('selected');
-    selectedIcon = null;
-  } else {
-    // Remove selection from the previously selected icon
-    if (selectedIcon !== null) {
-      selectedIcon.classList.remove('selected');
-    }
-    // Select the clicked icon
-    icon.classList.add('selected');
-    selectedIcon = icon;
-  }
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-  const startButton = document.getElementById('startButton');
-  const startMenu = document.getElementById('startMenu');
-
-  // Function to toggle start menu visibility and start button selection
-  function toggleStartMenu() {
-    const isOpen = startMenu.style.display === 'flex';
-    startMenu.style.display = isOpen ? 'none' : 'flex';
-    startButton.classList.toggle('selected', !isOpen);
+  function focusFirst(win) {
+    const target = win.querySelector('[data-autofocus]') || win.querySelector('.close-btn');
+    if (target) target.focus({ preventScroll: true });
   }
 
-  // Event listener to toggle start menu when clicking on the start button
-  startButton.addEventListener('click', function (event) {
-    toggleStartMenu();
-    event.stopPropagation(); // Prevent the click event from propagating to the document
-  });
+  function bringToFront(win) {
+    topZ += 1;
+    win.style.zIndex = String(topZ);
+  }
 
-  // Event listener to hide start menu when clicking outside of it
-  document.addEventListener('click', function (event) {
-    if (!startButton.contains(event.target) && !startMenu.contains(event.target)) {
-      startMenu.style.display = 'none';
-      startButton.classList.remove('selected'); // Remove the selected class when menu is closed
+  function openWindow(id, opener) {
+    const win = document.getElementById(id);
+    if (!win) return;
+    lastOpener = opener || document.activeElement;
+    win.style.display = 'block';
+    win.removeAttribute('aria-hidden');
+    bringToFront(win);
+    keepInView(win);
+    focusFirst(win);
+    win.dispatchEvent(new CustomEvent('window:open'));
+  }
+
+  function closeWindow(win) {
+    win.style.display = 'none';
+    win.setAttribute('aria-hidden', 'true');
+    win.dispatchEvent(new CustomEvent('window:close'));
+    if (lastOpener && document.contains(lastOpener)) lastOpener.focus({ preventScroll: true });
+  }
+
+  function topmostOpenWindow() {
+    let best = null;
+    document.querySelectorAll(WINDOW_SELECTOR).forEach(function (win) {
+      if (win.style.display === 'none' || getComputedStyle(win).display === 'none') return;
+      if (!best || Number(win.style.zIndex || 0) > Number(best.style.zIndex || 0)) best = win;
+    });
+    return best;
+  }
+
+  function keepInView(win) {
+    if (SMALL_SCREEN.matches) return; // full-screen layout on phones (CSS)
+    const rect = win.getBoundingClientRect();
+    const maxLeft = Math.max(0, window.innerWidth - Math.min(rect.width, window.innerWidth));
+    const maxTop = Math.max(0, window.innerHeight - 36 - Math.min(rect.height, window.innerHeight - 36));
+    if (rect.left > maxLeft || rect.left < 0) win.style.left = Math.min(Math.max(rect.left, 0), maxLeft) + 'px';
+    if (rect.top > maxTop || rect.top < 0) win.style.top = Math.min(Math.max(rect.top, 0), maxTop) + 'px';
+  }
+
+  function makeDraggable(win) {
+    const handle = win.querySelector('.title-bar');
+    if (!handle) return;
+    let start = null;
+
+    handle.addEventListener('pointerdown', function (event) {
+      if (SMALL_SCREEN.matches || event.button !== 0 || event.target.closest('button')) return;
+      const rect = win.getBoundingClientRect();
+      start = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, id: event.pointerId };
+      handle.setPointerCapture(event.pointerId);
+      bringToFront(win);
+      event.preventDefault();
+    });
+    handle.addEventListener('pointermove', function (event) {
+      if (!start || event.pointerId !== start.id) return;
+      const rect = win.getBoundingClientRect();
+      const left = Math.min(Math.max(start.left + event.clientX - start.x, 0), Math.max(0, window.innerWidth - rect.width));
+      const top = Math.min(Math.max(start.top + event.clientY - start.y, 0), Math.max(0, window.innerHeight - 36 - 30));
+      win.style.left = left + 'px';
+      win.style.top = top + 'px';
+    });
+    function stop(event) {
+      if (start && event.pointerId === start.id) start = null;
     }
-  });
-  // Function to open a window or URL associated with the icon
-  function openWindow(icon) {
-    // Get the URL or window ID associated with the icon
-    const url = icon.getAttribute('data-url');
-    const windowId = icon.getAttribute('data-window-id');
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+    win.addEventListener('pointerdown', function () { bringToFront(win); });
+  }
 
+  // ------------------------------------------------------------------ icons and menus
+
+  function activate(item, opener) {
+    const url = item.getAttribute('data-url');
+    const windowId = item.getAttribute('data-window-id');
     if (url) {
-      // If a URL is provided, open it in a new tab
-      window.open(url, '_blank');
+      window.open(url, '_blank', 'noopener');
     } else if (windowId) {
-      // Otherwise, if a window ID is provided, show the corresponding draggable window
-      const draggableWindow = document.getElementById(windowId);
-      if (draggableWindow) {
-        draggableWindow.style.display = 'block';
-      }
+      openWindow(windowId, opener || item);
     }
   }
-  // Add event listeners to all icons for double-click
-  const icons = document.querySelectorAll('.icon');
-  icons.forEach(icon => {
-    icon.addEventListener('click', () => {
-      handleIconClick(icon);
-    });
 
-    icon.addEventListener('dblclick', () => {
-      if (icon.id === "OldPortfolio") {
-        window.open("indexold.html", '_blank');
-      } else {
-        openWindow(icon);
+  function selectIcon(icon) {
+    document.querySelectorAll('.icon.selected').forEach(function (other) {
+      if (other !== icon) other.classList.remove('selected');
+    });
+    icon.classList.add('selected');
+  }
+
+  function setUpIcons() {
+    document.querySelectorAll('.desktop > .icon').forEach(function (icon) {
+      if (!icon.hasAttribute('tabindex')) icon.setAttribute('tabindex', '0');
+      icon.setAttribute('role', 'button');
+      // Mouse: select on click, open on double-click (as on a desktop).
+      // Touch and pen: one tap opens, because double-tap zooms on phones.
+      icon.addEventListener('click', function (event) {
+        selectIcon(icon);
+        if (event.pointerType === 'touch' || event.pointerType === 'pen' || SMALL_SCREEN.matches) activate(icon);
+      });
+      icon.addEventListener('dblclick', function () { activate(icon); });
+      icon.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate(icon);
+        }
+      });
+    });
+  }
+
+  function setUpStartMenu() {
+    const button = document.getElementById('startButton');
+    const menu = document.getElementById('startMenu');
+    if (!button || !menu) return;
+    const items = function () { return Array.from(menu.querySelectorAll('[role="menuitem"]')); };
+
+    function setOpen(open, focusFirstItem) {
+      menu.style.display = open ? 'flex' : 'none';
+      button.classList.toggle('selected', open);
+      button.setAttribute('aria-expanded', String(open));
+      if (open && focusFirstItem && items()[0]) items()[0].focus();
+    }
+
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setOpen(menu.style.display !== 'flex', event.detail === 0);
+    });
+    button.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        setOpen(true, true);
       }
     });
-  });
-
-  // Add event listeners to start menu items
-  const startMenuItems = startMenu.querySelectorAll('li');
-  startMenuItems.forEach(function (item) {
-    item.addEventListener('click', function () {
-      // Perform action when a start menu item is clicked
-      console.log('Clicked on:', item.textContent);
-      openWindow(this);
+    menu.addEventListener('keydown', function (event) {
+      const list = items();
+      const index = list.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const next = (index + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+        list[next].focus();
+      } else if (event.key === 'Escape') {
+        setOpen(false);
+        button.focus();
+      } else if ((event.key === 'Enter' || event.key === ' ') && index >= 0) {
+        event.preventDefault();
+        setOpen(false);
+        activate(list[index], button);
+      }
     });
+    items().forEach(function (item) {
+      item.setAttribute('tabindex', '-1');
+      item.addEventListener('click', function () {
+        setOpen(false);
+        activate(item, button);
+      });
+    });
+    document.addEventListener('click', function (event) {
+      if (!button.contains(event.target) && !menu.contains(event.target)) setOpen(false);
+    });
+  }
+
+  // ------------------------------------------------------------------ sound and clock
+
+  function setUpMute() {
+    const button = document.getElementById('muteButton');
+    const icon = document.getElementById('muteIcon');
+    const ambient = document.getElementById('ambientSound');
+    if (!button || !icon || !ambient) return;
+    const ON = 'Images/Retro/loudspeaker_rays-1.png';
+    const OFF = 'Images/Retro/loudspeaker_muted-1.png';
+    function render() {
+      const muted = ambient.muted;
+      icon.src = muted ? OFF : ON;
+      button.setAttribute('aria-pressed', String(muted));
+      button.setAttribute('aria-label', muted ? 'Turn sound on' : 'Mute sound');
+    }
+    button.addEventListener('click', function () {
+      ambient.muted = !ambient.muted;
+      if (!ambient.muted && ambient.paused) ambient.play().catch(function () {});
+      render();
+    });
+    render();
+  }
+
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
+    'October', 'November', 'December'];
+
+  function updateClock() {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const clock = document.getElementById('clock');
+    const calendar = document.getElementById('calendar');
+    if (clock) clock.textContent = (hours % 12 === 0 ? 12 : hours % 12) + ':' + minutes + ' ' + (hours >= 12 ? 'PM' : 'AM');
+    if (calendar) calendar.textContent = DAYS[now.getDay()] + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate();
+  }
+
+  // ------------------------------------------------------------------ Internet Explorer window
+
+  function setUpBrowser() {
+    const frame = document.getElementById('ie-iframe');
+    if (!frame) return;
+    const actions = {
+      'ie-back': function () { frame.contentWindow.history.back(); },
+      'ie-forward': function () { frame.contentWindow.history.forward(); },
+      'ie-refresh': function () { frame.contentWindow.location.reload(); },
+      'ie-home': function () { frame.src = 'youtoobhome.html'; }
+    };
+    Object.keys(actions).forEach(function (id) {
+      const button = document.getElementById(id);
+      if (button) button.addEventListener('click', function () {
+        try { actions[id](); } catch (error) { frame.src = 'youtoobhome.html'; }
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------ start up
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll(WINDOW_SELECTOR).forEach(function (win) {
+      makeDraggable(win);
+      if (win.style.display === 'none') win.setAttribute('aria-hidden', 'true');
+    });
+    document.querySelectorAll('.close-btn').forEach(function (button) {
+      button.addEventListener('click', function () {
+        const win = button.closest(WINDOW_SELECTOR);
+        if (win) closeWindow(win);
+      });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      const win = topmostOpenWindow();
+      if (win && win.contains(document.activeElement)) closeWindow(win);
+    });
+    window.addEventListener('resize', function () {
+      document.querySelectorAll(WINDOW_SELECTOR).forEach(function (win) {
+        if (win.style.display !== 'none') keepInView(win);
+      });
+    });
+    setUpIcons();
+    setUpStartMenu();
+    setUpMute();
+    setUpBrowser();
+    updateClock();
+    setInterval(updateClock, 15000);
   });
-});
 
-
+  window.NostalgiaOS = { openWindow: openWindow };
+})();

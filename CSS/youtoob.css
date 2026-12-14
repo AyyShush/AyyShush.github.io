@@ -219,3 +219,4 @@ body {
 .footer a {
     color: #0073e6;
 }
+.load-error { padding: 10px; color: #a00000; font-weight: bold; }
