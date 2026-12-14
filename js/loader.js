@@ -1,102 +1,106 @@
-const commands = [
+// Boot screen: types a few BIOS commands, then reveals the desktop.
+// Skip with Space, Enter, Escape, a click or a tap. Browsers may block sound
+// until the visitor interacts; that is expected and never an error.
+(function () {
+  'use strict';
+
+  const commands = [
     { command: '> load_disk', feedback: '[DISK LOADED SUCCESSFULLY]' },
     { command: '> load_nostalgia_os', feedback: '[OS READY]' },
     { command: '> load_user frosty', feedback: '[USER PROFILE LOADED]' },
     { command: '> initiate_sequence', feedback: '[SEQUENCE INITIATED]' }
-];
+  ];
+  const keySounds = Array.from({ length: 10 }, function (_, i) { return 'Audio/KeyStrokes/' + (i + 1) + '.mp3'; });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const timers = new Set();
+  let finished = false;
 
-const typewriter = document.querySelector('.typewriter');
-const keySounds = [
-    'Audio/KeyStrokes/1.mp3', 'Audio/KeyStrokes/2.mp3', 'Audio/KeyStrokes/3.mp3',
-    'Audio/KeyStrokes/4.mp3', 'Audio/KeyStrokes/5.mp3', 'Audio/KeyStrokes/6.mp3',
-    'Audio/KeyStrokes/7.mp3', 'Audio/KeyStrokes/8.mp3', 'Audio/KeyStrokes/9.mp3',
-    'Audio/KeyStrokes/10.mp3'
-];
+  function later(fn, ms) {
+    const id = setTimeout(function () { timers.delete(id); fn(); }, ms);
+    timers.add(id);
+  }
 
-let skip = false;
+  function quietPlay(audio) {
+    if (!audio) return;
+    try {
+      const result = audio.play();
+      if (result && typeof result.catch === 'function') result.catch(function () {});
+    } catch (error) { /* autoplay blocked */ }
+  }
 
-function getRandomKeySound() {
-    return keySounds[Math.floor(Math.random() * keySounds.length)];
-}
-
-function animateTyping(index) {
-    if (index >= commands.length || skip) {
-        var startup = document.getElementById('startupsound');
-        startup.play();
-        startup.addEventListener('ended', function () {
-            document.getElementById('ambientSound').play();
-        });
-        var loader = document.getElementById('loaderScreen');
-        loader.style.display = 'none';
-        return;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    const loader = document.getElementById('loaderScreen');
+    if (loader) loader.style.display = 'none';
+    const startup = document.getElementById('startupsound');
+    const ambient = document.getElementById('ambientSound');
+    if (startup) {
+      startup.addEventListener('ended', function () { quietPlay(ambient); }, { once: true });
+      quietPlay(startup);
     }
+    const start = document.getElementById('startButton');
+    if (start) start.focus({ preventScroll: true });
+  }
 
-    const { command, feedback } = commands[index];
+  function typeLine(typewriter, index) {
+    if (finished) return;
+    if (index >= commands.length) {
+      later(finish, 400);
+      return;
+    }
+    const line = commands[index];
+    const row = document.createElement('div');
+    typewriter.appendChild(row);
     let i = 0;
-
-    const typeCommand = setInterval(() => {
-        if (i < command.length && !skip) {
-            typewriter.innerHTML += command[i++];
-            const keySound = new Audio(getRandomKeySound());
-            keySound.play(); // Play key sound
-        } else {
-            clearInterval(typeCommand);
-            if (!skip) {
-                typewriter.appendChild(document.createElement('br'));
-                animateProcessing(feedback, index);
-            }
+    (function nextChar() {
+      if (finished) return;
+      if (i < line.command.length) {
+        row.textContent += line.command[i++];
+        if (i % 2 === 0) quietPlay(new Audio(keySounds[Math.floor(Math.random() * keySounds.length)]));
+        later(nextChar, 90);
+        return;
+      }
+      const processing = document.createElement('div');
+      processing.textContent = '[PROCESSING]';
+      typewriter.appendChild(processing);
+      let dots = 0;
+      (function nextDot() {
+        if (finished) return;
+        if (dots < 3) {
+          dots += 1;
+          processing.textContent += '.';
+          later(nextDot, 350);
+          return;
         }
-    }, 100); // Adjust typing speed (100ms delay between each character)
-}
+        const feedback = document.createElement('div');
+        feedback.textContent = line.feedback;
+        typewriter.appendChild(feedback);
+        later(function () { typeLine(typewriter, index + 1); }, 450);
+      })();
+    })();
+  }
 
-function animateProcessing(feedback, index) {
-    const processingSpan = document.createElement('span');
-    processingSpan.classList.add('processing');
-    processingSpan.textContent += "[PROCESSING]";
-    typewriter.appendChild(processingSpan);
-
-    const dotsElement = document.createElement('span');
-    dotsElement.classList.add('dots');
-    processingSpan.appendChild(dotsElement);
-
-    let dotIndex = 0;
-    const dotsInterval = setInterval(() => {
-        if (skip) {
-            clearInterval(dotsInterval);
-        } else {
-            dotIndex++;
-            if (dotIndex > 3) {
-                clearInterval(dotsInterval);
-                setTimeout(() => {
-                    if (!skip) {
-                        typewriter.innerHTML += '<br>' + feedback + '<br>'; // Add feedback
-                        setTimeout(() => {
-                            typewriter.innerHTML += '<br>'; // Add a line break after feedback
-                            animateTyping(index + 1); // Move to the next command
-                        }, Math.random() * (1000 - 500) + 500); // Random delay between 1s and 3s after feedback
-                    }
-                }, 500); // Wait for dots animation to complete before adding feedback
-            } else {
-                dotsElement.textContent += '.';
-            }
-        }
-    }, 500); // Interval between adding dots
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    document.addEventListener('keydown', (event) => {
-        if (event.code === 'Space') {
-            // Hide the loader and skip to the next part
-            skip = true;
-            var loader = document.getElementById('loaderScreen');
-            loader.style.display = 'none';
-
-            // Start the animation or next part of the page load
-            document.getElementById('ambientSound').play();
-        }
+  document.addEventListener('DOMContentLoaded', function () {
+    const loader = document.getElementById('loaderScreen');
+    const typewriter = loader && loader.querySelector('.typewriter');
+    if (!loader || !typewriter) return;
+    document.addEventListener('keydown', function (event) {
+      if (!finished && (event.code === 'Space' || event.key === 'Enter' || event.key === 'Escape')) {
+        event.preventDefault();
+        finish();
+      }
     });
-
-  //  var loader = document.getElementById('loaderScreen');
-  //  loader.style.display = 'none';
-    animateTyping(0);
-});
+    loader.addEventListener('click', finish);
+    const skip = document.getElementById('skipBoot');
+    if (skip) skip.addEventListener('click', finish);
+    if (reducedMotion) {
+      typewriter.textContent = commands.map(function (c) { return c.feedback; }).join('\n');
+      later(finish, 600);
+      return;
+    }
+    typeLine(typewriter, 0);
+  });
+})();

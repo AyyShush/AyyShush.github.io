@@ -4,26 +4,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nostalgia OS</title>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+    <title>Nostalgia OS · Aayush Shukla</title>
+    <meta name="description" content="Aayush Shukla's portfolio as a retro desktop: games, videos, projects and contact.">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://kit.fontawesome.com; style-src 'self' 'unsafe-inline' https://ka-f.fontawesome.com https://ka-p.fontawesome.com https://use.fontawesome.com; font-src 'self' data: https://ka-f.fontawesome.com https://ka-p.fontawesome.com https://use.fontawesome.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self' https://ka-f.fontawesome.com https://ka-p.fontawesome.com https://formspree.io https://status.ayyshush.dev; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self'; form-action https://formspree.io; object-src 'none'; base-uri 'none'">
+    <!-- Public status snapshot (see Observatory docs/PUBLIC_STATUS.md). Empty until the owner publishes it. -->
+    <meta name="nostalgia-status-url" content="">
     <link rel="icon" href="Images/Retro/Microsoft_Logo_Wingdings_Font.png" type="image/x-icon">
     <link rel="stylesheet" type="text/css" href="CSS/retro.css">
     <link rel="stylesheet" type="text/css" href="CSS/loader.css">
     <link rel="stylesheet" type="text/css" href="CSS/messenger.css">
+    <link rel="stylesheet" type="text/css" href="CSS/polish.css">
     <script src="https://kit.fontawesome.com/5ec57f8a93.js" crossorigin="anonymous"></script>
 </head>
 
 <body class="theme-default">
-    f
     <audio id="ambientSound" src="Audio/DialUpAmbience.mp3" loop></audio>
     <audio id="startupsound" src="Audio/startup.mp3"></audio>
 
     <div class="loader" id="loaderScreen">
         <div class="foreground">
             <h1> * * * Nostalgia OS * * * </h1>
-            <h5 class="skip">Press Spacebar to skip</h5>
+            <button type="button" class="skip" id="skipBoot">Press Space or tap to skip</button>
             <div class="ct">
                 <p>
                     BIOS v1.0.0<br>
@@ -37,138 +39,152 @@
 
     <div class="desktop">
         <div class="context-menu" id="context-menu">
-            <ul>
-                <li id="about">About</li>
-                <li id="themes">Themes</li>
-                <li id="format" class="danger">Format C:\></li>
+            <ul role="menu" aria-label="Desktop">
+                <li id="about" role="menuitem" tabindex="-1">About</li>
+                <li id="themes" role="menuitem" tabindex="-1">Themes</li>
+                <li id="format" role="menuitem" tabindex="-1" class="danger">Format C:\></li>
             </ul>
         </div>
-        <div class="icon" id="messengerIcon" data-window-id="messengerWindow">
-            <img src="Images/Icons/MSN.png" alt="Internet Explorer Icon">
+        <div class="icon" id="messengerIcon" data-window-id="messenger-window" aria-label="Contact me (opens a window)">
+            <img src="Images/Icons/MSN.png" alt="">
             <div class="icon-text">Contact Me!</div>
         </div>
-        <div class="icon" id="internetExplorerIcon" data-window-id="ieWindow">
-            <img src="Images/Icons/Internet Explorer.png" alt="Internet Explorer Icon">
+        <div class="icon" id="internetExplorerIcon" data-window-id="ie-window" aria-label="Portfolio videos (opens a window)">
+            <img src="Images/Icons/Internet Explorer.png" alt="">
             <div class="icon-text">Portfolio Videos</div>
         </div>
-        <div class="icon" data-url="https://ayyshush.itch.io/">
-            <img src="Images/Icons/itch.png" alt="Icon 2">
+        <div class="icon" data-url="https://ayyshush.itch.io/" aria-label="Itch.io games page (opens in a new tab)">
+            <img src="Images/Icons/itch.png" alt="">
             <div class="icon-text">Itch.io</div>
         </div>
-        <div class="icon" data-window-id="cvWindow">
-            <img src="Images/Icons/file.png" alt="Icon CV">
+        <div class="icon" data-window-id="cvWindow" aria-label="CV (opens a window)">
+            <img src="Images/Icons/file.png" alt="">
             <div class="icon-text">AayushCV.txt</div>
         </div>
-        <div class="icon" data-url="https://ayyshush.itch.io/instable">
-            <img src="Images/Icons/Instable Icon.png" alt="Icon 2">
+        <div class="icon" data-url="https://ayyshush.itch.io/instable" aria-label="Instable on itch.io (opens in a new tab)">
+            <img src="Images/Icons/Instable Icon.png" alt="">
             <div class="icon-text">Instable.exe</div>
         </div>
-        <div class="icon" data-url="https://ayyshush.itch.io/escape">
-            <img src="Images/Icons/Escape.png" alt="Icon 2">
+        <div class="icon" data-url="https://ayyshush.itch.io/escape" aria-label="Escape on itch.io (opens in a new tab)">
+            <img src="Images/Icons/Escape.png" alt="">
             <div class="icon-text">Escape.exe</div>
         </div>
-        <div class="icon" id="OldPortfolio" data-url="indexold.html">
-            <img src="Images/Icons/mariojump.png" alt="Icon with button">
+        <div class="icon" id="OldPortfolio" data-url="indexold.html" aria-label="Old portfolio (opens in a new tab)">
+            <img src="Images/Icons/mariojump.png" alt="">
             <div class="icon-text">OldPortfolio.exe</div>
         </div>
-        <div id="themesWindow" class="draggable" style="display: none;">
+        <div class="icon" id="projectsIcon" data-window-id="projectsWindow" aria-label="Projects (opens a window)">
+            <img src="Images/Icons/projects.svg" alt="">
+            <div class="icon-text">Projects</div>
+        </div>
+        <div class="icon" id="statusIcon" data-window-id="statusWindow" aria-label="Homelab status (opens a window)">
+            <img src="Images/Icons/status.svg" alt="">
+            <div class="icon-text">Status.exe</div>
+        </div>
+        <div id="themesWindow" class="draggable" style="display: none;" role="dialog" aria-labelledby="themesTitle">
             <div class="title-bar">
-                <div class="title-bar-text">Themes</div>
+                <div class="title-bar-text" id="themesTitle">Themes</div>
                 <div class="title-bar-controls">
-                    <button class="close-btn">&times;</button>
+                    <button type="button" class="close-btn" aria-label="Close Themes">&times;</button>
                 </div>
             </div>
             <div class="content">
                 <div class="monitor-image"></div>
                 <div>Select a desktop theme:</div>
                 <ul class="theme-list">
-                    <li class="theme-option" data-theme="theme1">Bliss</li>
-                    <li class="theme-option" data-theme="theme3">Radiance</li>
-                    <li class="theme-option" data-theme="theme4">Crescent</li>
-                    <li class="theme-option" data-theme="theme5">Follow</li>
-                    <li class="theme-option" data-theme="theme6">Tulips</li>
-                    <li class="theme-option" data-theme="theme7">Moon Flower</li>
-                    <li class="theme-option" data-theme="theme2">Bliss Retro</li>
+                    <li><button type="button" class="theme-option" data-theme="theme1">Bliss</button></li>
+                    <li><button type="button" class="theme-option" data-theme="theme3">Radiance</button></li>
+                    <li><button type="button" class="theme-option" data-theme="theme4">Crescent</button></li>
+                    <li><button type="button" class="theme-option" data-theme="theme5">Follow</button></li>
+                    <li><button type="button" class="theme-option" data-theme="theme6">Tulips</button></li>
+                    <li><button type="button" class="theme-option" data-theme="theme7">Moon Flower</button></li>
+                    <li><button type="button" class="theme-option" data-theme="theme2">Bliss Retro</button></li>
                 </ul>
                 <button id="applyTheme">Apply</button>
             </div>
         </div>
-        <div class="icon" data-window-id="fileExplorerWindow">
-            <img src="Images/Icons/Folder.png" alt="Folder Icon">
+        <div class="icon" data-window-id="fileExplorerWindow" aria-label="Browser games folder (opens a window)">
+            <img src="Images/Icons/Folder.png" alt="">
             <div class="icon-text">Browser Games</div>
         </div>
     </div>
 
     <div class="taskbar">
-        <div class="start-button" id="startButton">
-            <div class="start-button-icon">
-                <img src="Images/Retro/Microsoft_Logo_Wingdings_Font.png" alt="Start Icon">
-            </div>
+        <button type="button" class="start-button" id="startButton" aria-haspopup="true" aria-expanded="false" aria-controls="startMenu">
+            <span class="start-button-icon">
+                <img src="Images/Retro/Microsoft_Logo_Wingdings_Font.png" alt="">
+            </span>
             <span class="start-button-text">Start</span>
-        </div>
+        </button>
         <div class="start-menu" id="startMenu">
             <div class="start-menu-side-panel">
                 <div class="start-menu-header">
                     Nostalgia OS
                 </div>
             </div>
-            <ul class="start-menu-items">
-                <li data-window-id="cvWindow">
-                    <img src="Images/Icons/file.png" alt="CV Icon"> AayushCV.txt
+            <ul class="start-menu-items" role="menu" aria-label="Start">
+                <li role="menuitem" data-window-id="cvWindow">
+                    <img src="Images/Icons/file.png" alt=""> AayushCV.txt
                 </li>
-                <li data-window-id="messengerWindow" id="startMenuMessenger">
-                    <img src="Images/Icons/MSN.png" alt="Messenger Icon" > Contact Me
+                <li role="menuitem" data-window-id="messenger-window" id="startMenuMessenger">
+                    <img src="Images/Icons/MSN.png" alt=""> Contact Me
                 </li>
-                <li data-window-id="ieWindow" id="startMenuIE">
-                    <img src="Images/Icons/Internet Explorer.png" alt="Internet Explorer Icon" > Portfolio Videos
+                <li role="menuitem" data-window-id="ie-window" id="startMenuIE">
+                    <img src="Images/Icons/Internet Explorer.png" alt=""> Portfolio Videos
                 </li>
-                <li data-url="https://ayyshush.itch.io/">
-                    <img src="Images/Icons/itch.png" alt="Itch.io Icon"> Itch.io
+                <li role="menuitem" data-url="https://ayyshush.itch.io/">
+                    <img src="Images/Icons/itch.png" alt=""> Itch.io
                 </li>
-                <li data-url="https://ayyshush.itch.io/instable">
-                    <img src="Images/Icons/Instable Icon.png" alt="Instable Icon"> Instable.exe
+                <li role="menuitem" data-url="https://ayyshush.itch.io/instable">
+                    <img src="Images/Icons/Instable Icon.png" alt=""> Instable.exe
                 </li>
-                <li data-url="https://ayyshush.itch.io/escape">
-                    <img src="Images/Icons/Escape.png" alt="Escape Icon"> Escape.exe
+                <li role="menuitem" data-url="https://ayyshush.itch.io/escape">
+                    <img src="Images/Icons/Escape.png" alt=""> Escape.exe
                 </li>
-                <li data-url="indexold.html">
-                    <img src="Images/Icons/mariojump.png" alt="Old Portfolio Icon"> OldPortfolio.exe
+                <li role="menuitem" data-url="indexold.html">
+                    <img src="Images/Icons/mariojump.png" alt=""> OldPortfolio.exe
                 </li>
-                <li data-window-id="fileExplorerWindow">
-                    <img src="Images/Icons/Folder.png" alt="Folder Icon"> Browser Games
+                <li role="menuitem" data-window-id="fileExplorerWindow">
+                    <img src="Images/Icons/Folder.png" alt=""> Browser Games
+                </li>
+                <li role="menuitem" data-window-id="projectsWindow">
+                    <img src="Images/Icons/projects.svg" alt=""> Projects
+                </li>
+                <li role="menuitem" data-window-id="statusWindow">
+                    <img src="Images/Icons/status.svg" alt=""> Status.exe
                 </li>
             </ul>
         </div>
 
         <div class="taskbar-notification-area">
-            <div class="mute-button" id="muteButton">
-                <img src="Images/Retro/loudspeaker_muted-1.png" alt="Mute" id="muteIcon" />
-            </div>
+            <button type="button" class="mute-button" id="muteButton" aria-pressed="false" aria-label="Mute sound">
+                <img src="Images/Retro/loudspeaker_rays-1.png" alt="" id="muteIcon" />
+            </button>
 
             <div class="clock-calendar-container">
-                <div class="clock" id="clock">12:00 AM</div>
-                <div class="calendar" id="calendar">Monday, January 1</div>
+                <div class="clock" id="clock" aria-live="off"></div>
+                <div class="calendar" id="calendar"></div>
             </div>
         </div>
 
     </div>
 
-    <div id="cvWindow" class="draggable" style="display: none;">
+    <div id="cvWindow" class="draggable" style="display: none;" role="dialog" aria-labelledby="cvTitle">
         <div class="title-bar">
-            <div class="title-bar-text">AayushCV.txt</div>
+            <div class="title-bar-text" id="cvTitle">AayushCV.txt</div>
             <div class="title-bar-controls">
-                <button class="close-btn">&times;</button>
+                <button type="button" class="close-btn" aria-label="Close AayushCV.txt">&times;</button>
             </div>
         </div>
         <div class="content">
           coming soon!
         </div>
     </div>
-    <div id="fileExplorerWindow" class="draggable" style="display: none;">
+    <div id="fileExplorerWindow" class="draggable" style="display: none;" role="dialog" aria-labelledby="explorerTitle">
         <div class="title-bar">
-            <div class="title-bar-text">File Explorer</div>
+            <div class="title-bar-text" id="explorerTitle">File Explorer</div>
             <div class="title-bar-controls">
-                <button class="close-btn">&times;</button>
+                <button type="button" class="close-btn" aria-label="Close File Explorer">&times;</button>
             </div>
         </div>
         <div class="top-toolbar">
@@ -237,12 +253,12 @@
         </div>
 
     </div>
-    <div id="ie-window" class="ie-draggable" style="display: none;">
+    <div id="ie-window" class="ie-draggable" style="display: none;" role="dialog" aria-labelledby="ieTitle">
         <!-- Title Bar -->
         <div class="title-bar">
-            <div class="title-bar-text">Internet Explorer</div>
+            <div class="title-bar-text" id="ieTitle">Internet Explorer</div>
             <div class="title-bar-controls">
-                <button class="close-btn">&times;</button>
+                <button type="button" class="close-btn" aria-label="Close Internet Explorer">&times;</button>
             </div>
         </div>
         <!-- Top Toolbar -->
@@ -256,40 +272,33 @@
         </div>
         <!-- Toolbar with buttons -->
         <div class="ie-toolbar">
-            <button class="ie-btn" onclick="
-                document.getElementById('ie-iframe').contentWindow.history.back();
-                "><i class="fa-solid fa-arrow-left-long"></i><br>Back</button>
-            <button class="ie-btn" onclick="
-            document.getElementById('ie-iframe').contentWindow.history.forward();
-            "><i class="fa-solid fa-arrow-right-long"></i><br>Forward</button>
-            <button class="ie-btn" onclick="
-            var currentLocation =  document.getElementById('ie-iframe').contentWindow.location;
-            document.getElementById('ie-iframe').contentWindow.location.reload();
-            "><i class="fa-solid fa-arrows-rotate"></i><br>Refresh</button>
-            <button class="ie-btn"><i class="fa-regular fa-star"></i><br>Favorites</button>
+            <button type="button" class="ie-btn" id="ie-back"><i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i><br>Back</button>
+            <button type="button" class="ie-btn" id="ie-forward"><i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i><br>Forward</button>
+            <button type="button" class="ie-btn" id="ie-refresh"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><br>Refresh</button>
+            <button type="button" class="ie-btn" id="ie-home"><i class="fa-solid fa-house" aria-hidden="true"></i><br>Home</button>
         </div>
 
         <!-- Address bar -->
         <div class="ie-address-bar">
             <label for="ie-address-input">Address : </label>
             <input id="ie-address-input" type="text" value="http://www.youtoob.com" disabled />
-            <button class="ie-go-btn">Go</button>
+            <button type="button" class="ie-go-btn" disabled>Go</button>
         </div>
 
         <!-- Content -->
         <div class="ie-browser-content">
-            <iframe id="ie-iframe" src="youtoobhome.html" frameborder="0" width="100%" height="100%"></iframe>
+            <iframe id="ie-iframe" src="youtoobhome.html" title="Portfolio videos" width="100%" height="100%" loading="lazy"></iframe>
         </div>
         <div class="ie-browser-footer-bar">
             <span>Document Ready</span>
 
         </div>
     </div>
-    <div id="messenger-window" class="draggable" style="display: none;">
+    <div id="messenger-window" class="draggable" style="display: none;" role="dialog" aria-labelledby="messengerTitle">
         <div class="title-bar">
-            <div class="title-bar-text">MSN Messenger Service </div>
+            <div class="title-bar-text" id="messengerTitle">MSN Messenger Service</div>
             <div class="title-bar-controls">
-                <button class="close-btn">&times;</button>
+                <button type="button" class="close-btn" aria-label="Close MSN Messenger">&times;</button>
             </div>
         </div>
         <div class="top-toolbar">
@@ -308,25 +317,25 @@
             <!-- Toolbar (Non-functional buttons) -->
             <div class="contact-sidebar">
                 <div class="contact-top">
-                    <button><i class="fa-solid fa-user-plus"></i><br> Add</button>
-                    <button><i class="fa-regular fa-paper-plane"></i><br>Send</button>
-                    <button><i class="fa-solid fa-paintbrush"></i><br></i>Status</button>
+                    <button type="button" disabled><i class="fa-solid fa-user-plus" aria-hidden="true"></i><br> Add</button>
+                    <button type="button" disabled><i class="fa-regular fa-paper-plane" aria-hidden="true"></i><br>Send</button>
+                    <button type="button" disabled><i class="fa-solid fa-paintbrush" aria-hidden="true"></i><br>Status</button>
                 </div>
 
                 <div class="contact-list">
                     <h4>Contacts Currently Online</h4>
                     <ul>
-                        <li><img src="online_icon.png" alt="Online" />Frostymart</li>
-                        <li><img src="offline_icon.png" alt="Offline" />LousyCake</li>
+                        <li><span class="presence online" aria-hidden="true"></span>Frostymart</li>
+                        <li><span class="presence offline" aria-hidden="true"></span>LousyCake</li>
                     </ul>
 
                     <h4>Contacts Not Online</h4>
                     <ul>
-                        <li><img src="offline_icon.png" alt="Offline" />thestuntmaster</li>
-                        <li><img src="offline_icon.png" alt="Offline" />ExpertOfTheGame</li>
-                        <li><img src="offline_icon.png" alt="Offline" />Yentley</li>
-                        <li><img src="offline_icon.png" alt="Offline" />NickPJ</li>
-                        <li><img src="offline_icon.png" alt="Offline" />Markuss</li>
+                        <li><span class="presence offline" aria-hidden="true"></span>thestuntmaster</li>
+                        <li><span class="presence offline" aria-hidden="true"></span>ExpertOfTheGame</li>
+                        <li><span class="presence offline" aria-hidden="true"></span>Yentley</li>
+                        <li><span class="presence offline" aria-hidden="true"></span>NickPJ</li>
+                        <li><span class="presence offline" aria-hidden="true"></span>Markuss</li>
                     </ul>
                 </div>
 
@@ -335,9 +344,9 @@
             <!-- File content area -->
             <div class="messenger-container">
                 <div class="messenger-toolbar">
-                    <button><i class="fa-solid fa-phone"></i><br>Talk</button>
-                    <button><i class="fa-regular fa-address-book"></i><br> Invite</button>
-                    <button><i class="fa-solid fa-ban"></i><br>Block</button>
+                    <button type="button" disabled><i class="fa-solid fa-phone" aria-hidden="true"></i><br>Talk</button>
+                    <button type="button" disabled><i class="fa-regular fa-address-book" aria-hidden="true"></i><br> Invite</button>
+                    <button type="button" disabled><i class="fa-solid fa-ban" aria-hidden="true"></i><br>Block</button>
                 </div>
 
                 <div class="message-header">
@@ -356,13 +365,14 @@
                     </div>
                 </div>
 
-                <form action="https://formspree.io/f/mjvllzoq" method="POST" target="dummyframe">
+                <form id="contactForm" action="https://formspree.io/f/mjvllzoq" method="POST">
                     <div class="form-area">
-                        <label>Your message:</label>
-                        <textarea name="message" placeholder="Type your message here..."></textarea>
-                        <label>From:</label>
-                        <input type="email" name="email" placeholder="Enter your email">
+                        <label for="contactMessage">Your message:</label>
+                        <textarea id="contactMessage" name="message" placeholder="Type your message here..." required maxlength="5000" data-autofocus></textarea>
+                        <label for="contactEmail">From (your email):</label>
+                        <input id="contactEmail" type="email" name="email" placeholder="Enter your email" required autocomplete="email">
                         <button type="submit">Send</button>
+                        <p id="contactStatus" class="form-status" role="status" aria-live="polite"></p>
                     </div>
                 </form>
 
@@ -374,10 +384,73 @@
 
     </div>
 
+    <div id="projectsWindow" class="draggable" style="display: none;" role="dialog" aria-labelledby="projectsTitle">
+        <div class="title-bar">
+            <div class="title-bar-text" id="projectsTitle">Projects</div>
+            <div class="title-bar-controls">
+                <button type="button" class="close-btn" aria-label="Close Projects">&times;</button>
+            </div>
+        </div>
+        <div class="content projects">
+            <p class="projects-intro">Things I build and run at home. The code for these is private, so this page describes them instead of linking to it.</p>
+            <article class="project">
+                <h2>Observatory</h2>
+                <p class="project-meta">C# / .NET · Prometheus · Python · systemd · in active development</p>
+                <p>A private dashboard for my homelab. It shows machine health, alerts and the performance of my Discord bots, from Prometheus data. Administration actions need a named login and are written to an audit log. Daily snapshots are checked against a strict schema before they leave the machine.</p>
+                <p>Tested with xUnit and pytest. Every change also runs a pinned secret scan over the repository history.</p>
+            </article>
+            <article class="project">
+                <h2>Society Discord bots</h2>
+                <p class="project-meta">Python · discord.py · SQLite · Ollama · Prometheus · in active development</p>
+                <p>Three bots for a private Discord community. <strong>Agent Smith</strong> is a character bot that replies through a small language model running on my own hardware. <strong>VERA</strong> runs Night City, a text economy game with jobs, a market and a casino that uses fictional credits only. <strong>Family</strong> handles community features.</p>
+                <p>Deployed by CI with database backups, health checks and automatic rollback. Covered by a large pytest suite.</p>
+            </article>
+            <article class="project">
+                <h2>Games</h2>
+                <p class="project-meta">Published on itch.io</p>
+                <p><a href="https://ayyshush.itch.io/instable" target="_blank" rel="noopener">Instable</a> and <a href="https://ayyshush.itch.io/escape" target="_blank" rel="noopener">Escape</a>, plus more in my <a href="https://ayyshush.itch.io/" target="_blank" rel="noopener">itch.io collection</a>.</p>
+            </article>
+            <p class="projects-note">Open Status.exe to see whether the bots are up right now.</p>
+        </div>
+    </div>
+
+    <div id="statusWindow" class="draggable" style="display: none;" role="dialog" aria-labelledby="statusTitle">
+        <div class="title-bar">
+            <div class="title-bar-text" id="statusTitle">Status.exe</div>
+            <div class="title-bar-controls">
+                <button type="button" class="close-btn" aria-label="Close Status">&times;</button>
+            </div>
+        </div>
+        <div class="content status">
+            <p id="statusSummary" class="status-summary" role="status" aria-live="polite"></p>
+            <table class="status-table">
+                <caption class="visually-hidden">Service status</caption>
+                <thead><tr><th scope="col">Service</th><th scope="col">State</th></tr></thead>
+                <tbody id="statusRows"></tbody>
+            </table>
+            <p class="status-meta"><span id="statusUpdated"></span>
+                <button type="button" id="statusRefresh" data-autofocus>Refresh</button></p>
+            <p class="status-note">This is a small public summary that my homelab uploads every few minutes. Your browser never connects to my servers.</p>
+        </div>
+    </div>
+
+    <div id="aboutWindow" class="draggable" style="display: none;" role="dialog" aria-labelledby="aboutTitle">
+        <div class="title-bar">
+            <div class="title-bar-text" id="aboutTitle">About Nostalgia OS</div>
+            <div class="title-bar-controls">
+                <button type="button" class="close-btn" aria-label="Close About">&times;</button>
+            </div>
+        </div>
+        <div class="content">
+            <p>Nostalgia OS is my portfolio, built as a retro desktop with plain HTML, CSS and JavaScript.</p>
+            <p>Double-click an icon to open it (one tap on a phone), or use the Start button. You can also move between icons with Tab and open one with Enter. Right-click the desktop to change the theme.</p>
+        </div>
+    </div>
+
     <script src="js/retro.js"></script>
     <script src="js/loader.js"></script>
     <script src="js/themes.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui-touch-punch/0.2.3/jquery.ui.touch-punch.min.js">
-    </script>
+    <script src="js/status.js"></script>
+    <script src="js/contact.js"></script>
 </body>
 </html>

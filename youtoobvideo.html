@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://i.ytimg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
     <title>Youtoob - Video Page</title>
     <link rel="stylesheet" href="CSS/youtoob.css">
 </head>
@@ -34,7 +35,7 @@
         <main class="video-page">
             <!-- Video Player and Information -->
             <section class="video-player">
-                <iframe id="video-iframe" src="" frameborder="0" allowfullscreen></iframe>
+                <iframe id="video-iframe" title="Video player" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
                 <h2 id="video-title">Video Title</h2>
                 <p id="video-info">Uploaded by Frostymart | Views: 5000 | Added on: 01-01-2024</p>
 
@@ -59,6 +60,7 @@
     </div>
 
     <!-- JavaScript -->
+    <script src="js/youtube-common.js"></script>
     <script src="js/youtubeVideo.js"></script>
 </body>
 
